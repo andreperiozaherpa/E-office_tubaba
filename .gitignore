@@ -1,0 +1,61 @@
+# ============================================================
+# Go Backend .gitignore
+# ============================================================
+
+# ----- Binaries & Build Output -----
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+*.test
+*.out
+/tmp/
+/bin/
+/dist/
+/build/
+
+# ----- Go Module Cache -----
+vendor/
+
+# ----- Air (Live Reload) -----
+tmp/
+
+# ----- Environment & Secrets -----
+.env
+.env.*
+!.env.example
+
+# ----- Firebase / Google Cloud Service Account Keys -----
+serviceAccountKey.json
+*-firebase-adminsdk-*.json
+*-service-account.json
+firebase-credentials.json
+google-credentials.json
+*.json.key
+
+# ----- Upload Files -----
+/uploads/*
+!/uploads/.gitkeep
+
+# ----- Scratch / Temporary Files -----
+/scratch/
+
+# ----- Logs -----
+*.log
+/logs/
+
+# ----- OS Files -----
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ----- IDE Files -----
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# ----- Docker Volumes -----
+postgres_data/
