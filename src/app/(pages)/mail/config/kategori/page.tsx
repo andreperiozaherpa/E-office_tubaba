@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useEffect } from "react";
 import {
     Plus, Search, Tag, Hash, FileText,
     Edit, Trash2, CheckCircle2, XCircle,
@@ -9,32 +9,18 @@ import {
 import {
     Button, Card, Typography, Badge,
     Table, TableRow, TableCell, TablePagination,
-    Modal, SearchInput
-} from "@/components/ui/Index"; // Sesuaikan path import komponen UI Anda
+    Modal, SearchInput, Loading
+} from "@/components/ui/Index";
 import { toast } from "sonner";
 
-// --- TIPE DATA ---
-interface Category {
-    id: string;
-    nama: string;
-    kode: string; // Prefix Nomor Surat (Misal: ND, UND, SE)
-    deskripsi: string;
-    status: "active" | "inactive";
-    jumlahDokumen: number; // Simulasi jumlah dokumen terkait
-}
-
-// --- DATA DUMMY ---
-const INITIAL_DATA: Category[] = [
-    { id: "KAT-001", nama: "Nota Dinas", kode: "ND", deskripsi: "Naskah dinas internal antar pejabat.", status: "active", jumlahDokumen: 142 },
-    { id: "KAT-002", nama: "Undangan", kode: "UND", deskripsi: "Surat pemanggilan acara resmi.", status: "active", jumlahDokumen: 89 },
-    { id: "KAT-003", nama: "Surat Edaran", kode: "SE", deskripsi: "Pemberitahuan/instruksi massal.", status: "active", jumlahDokumen: 34 },
-    { id: "KAT-004", nama: "Surat Keputusan", kode: "SK", deskripsi: "Penetapan kebijakan atau keputusan.", status: "inactive", jumlahDokumen: 12 },
-    { id: "KAT-005", nama: "Berita Acara", kode: "BA", deskripsi: "Dokumentasi kejadian atau serah terima.", status: "active", jumlahDokumen: 56 },
-];
+// --- IMPORT SERVICE ---
+import { mailConfigService } from "@/services/mailConfigService";
+import { MailCategory as Category } from "@/types/mail";
 
 export default function KategoriConfigPage() {
     // --- STATES ---
-    const [data, setData] = useState<Category[]>(INITIAL_DATA);
+    const [data, setData] = useState<Category[]>([]);
+    const [loading, setLoading] = useState(true);
     const [searchQuery, setSearchQuery] = useState("");
     const [currentPage, setCurrentPage] = useState(1);
     const [itemsPerPage] = useState(5);
@@ -49,6 +35,23 @@ export default function KategoriConfigPage() {
     const [formKode, setFormKode] = useState("");
     const [formDeskripsi, setFormDeskripsi] = useState("");
     const [formStatus, setFormStatus] = useState<"active" | "inactive">("active");
+
+    // --- 1. LOAD DATA ON MOUNT ---
+    const loadCategories = async () => {
+        try {
+            setLoading(true);
+            const categories = await mailConfigService.getCategories();
+            setData(categories);
+        } catch (error) {
+            toast.error("Gagal memuat kategori surat");
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    useEffect(() => {
+        loadCategories();
+    }, []);
 
     // --- LOGIC: FILTER & PAGINATION ---
     const filteredData = useMemo(() => {
@@ -78,7 +81,7 @@ export default function KategoriConfigPage() {
         } else {
             // Mode Tambah Baru
             setIsEditing(false);
-            setFormId(`KAT-${Math.floor(Math.random() * 1000)}`); // Simulasi ID
+            setFormId(""); 
             setFormNama("");
             setFormKode("");
             setFormDeskripsi("");
@@ -87,42 +90,48 @@ export default function KategoriConfigPage() {
         setIsModalOpen(true);
     };
 
-    const handleSave = () => {
+    const handleSave = async () => {
         if (!formNama || !formKode) {
             toast.error("Nama dan Kode Kategori wajib diisi!");
             return;
         }
 
-        if (isEditing) {
-            // Update Data
-            setData(prev => prev.map(item =>
-                item.id === formId
-                    ? { ...item, nama: formNama, kode: formKode, deskripsi: formDeskripsi, status: formStatus }
-                    : item
-            ));
-            toast.success("Kategori berhasil diperbarui");
-        } else {
-            // Tambah Data Baru
-            const newItem: Category = {
-                id: formId,
+        try {
+            setLoading(true);
+            await mailConfigService.saveCategory({
+                id: formId || undefined,
                 nama: formNama,
                 kode: formKode,
                 deskripsi: formDeskripsi,
-                status: formStatus,
-                jumlahDokumen: 0
-            };
-            setData(prev => [newItem, ...prev]);
-            toast.success("Kategori baru ditambahkan");
+                status: formStatus
+            });
+
+            await loadCategories();
+            toast.success(isEditing ? "Kategori diperbarui" : "Kategori baru ditambahkan");
+            setIsModalOpen(false);
+        } catch (error) {
+            toast.error("Gagal menyimpan kategori");
+        } finally {
+            setLoading(false);
         }
-        setIsModalOpen(false);
     };
 
-    const handleDelete = (id: string) => {
+    const handleDelete = async (id: string) => {
         if (confirm("Apakah Anda yakin ingin menghapus kategori ini?")) {
-            setData(prev => prev.filter(item => item.id !== id));
-            toast.success("Kategori dihapus");
+            try {
+                setLoading(true);
+                await mailConfigService.deleteCategory(id);
+                await loadCategories();
+                toast.success("Kategori dihapus");
+            } catch (error) {
+                toast.error("Gagal menghapus kategori");
+            } finally {
+                setLoading(false);
+            }
         }
     };
+
+    if (loading) return <div className="flex justify-center p-20"><Loading /></div>;
 
     // --- RENDER ---
     return (

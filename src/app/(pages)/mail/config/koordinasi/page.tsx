@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
     GitMerge, Plus, Trash2, Edit3, ArrowUp, ArrowDown,
     Save, ShieldCheck, Fingerprint, Stamp, User, Briefcase,
@@ -8,74 +8,19 @@ import {
     FileText, Layers, GripVertical
 } from "lucide-react";
 import {
-    Button, Card, Typography, Badge, Modal, Select
+    Button, Card, Typography, Badge, Modal, Select, Loading
 } from "@/components/ui/Index";
 import { toast } from "sonner";
 import { motion, AnimatePresence, Reorder } from "framer-motion";
 
-// --- TIPE DATA ---
-
-interface ApprovalLevel {
-    id: string;
-    urutan: number;
-    roleName: string;
-    userId: string;
-    type: "draft" | "review" | "paraf" | "tte";
-    isFinal: boolean;
-}
-
-interface WorkflowTemplate {
-    id: string;
-    name: string; // Contoh: "Alur SK Bupati"
-    description: string;
-    finalSignerRole: string; // Contoh: "Bupati"
-    levels: ApprovalLevel[];
-}
-
-// --- DATA DUMMY (MULTIPLE WORKFLOWS) ---
-const INITIAL_WORKFLOWS: WorkflowTemplate[] = [
-    {
-        id: "WF-001",
-        name: "Protokol Utama (Bupati)",
-        description: "Digunakan untuk Perbup, SK Bupati, dan Surat Keluar External.",
-        finalSignerRole: "Bupati Tubaba",
-        levels: [
-            { id: "L1", urutan: 1, roleName: "Pendraft (OPD)", userId: "ANY", type: "draft", isFinal: false },
-            { id: "L2", urutan: 2, roleName: "Kabag Hukum", userId: "HUKUM-01", type: "review", isFinal: false },
-            { id: "L3", urutan: 3, roleName: "Asisten I/II/III", userId: "ASISTEN-01", type: "paraf", isFinal: false },
-            { id: "L4", urutan: 4, roleName: "Sekretaris Daerah", userId: "SEKDA-01", type: "paraf", isFinal: false },
-            { id: "L5", urutan: 5, roleName: "Bupati Tubaba", userId: "BUPATI-01", type: "tte", isFinal: true },
-        ]
-    },
-    {
-        id: "WF-002",
-        name: "Hirarki Sekretariat (Sekda)",
-        description: "Untuk Nota Dinas Internal dan Surat Undangan Rapat Staf.",
-        finalSignerRole: "Sekretaris Daerah",
-        levels: [
-            { id: "S1", urutan: 1, roleName: "Kasubag / Analis", userId: "ANY", type: "draft", isFinal: false },
-            { id: "S2", urutan: 2, roleName: "Kepala Bagian", userId: "KABAG-01", type: "paraf", isFinal: false },
-            { id: "S3", urutan: 3, roleName: "Asisten Terkait", userId: "ASISTEN-01", type: "paraf", isFinal: false },
-            { id: "S4", urutan: 4, roleName: "Sekretaris Daerah", userId: "SEKDA-01", type: "tte", isFinal: true },
-        ]
-    },
-    {
-        id: "WF-003",
-        name: "Otoritas OPD (Kepala Dinas)",
-        description: "Surat Tugas, Surat Cuti, dan Nota Internal Dinas.",
-        finalSignerRole: "Kepala Dinas",
-        levels: [
-            { id: "D1", urutan: 1, roleName: "Staf Pelaksana", userId: "ANY", type: "draft", isFinal: false },
-            { id: "D2", urutan: 2, roleName: "Kasi / Kasubag", userId: "KASIE-01", type: "review", isFinal: false },
-            { id: "D3", urutan: 3, roleName: "Kepala Bidang", userId: "KABID-01", type: "paraf", isFinal: false },
-            { id: "D4", urutan: 4, roleName: "Kepala Dinas", userId: "KADIS-01", type: "tte", isFinal: true },
-        ]
-    }
-];
+// --- IMPORT SERVICE ---
+import { mailConfigService } from "@/services/mailConfigService";
+import { WorkflowTemplate, ApprovalLevel } from "@/types/mail";
 
 export default function KoordinasiConfigPage() {
     // --- STATE UTAMA ---
-    const [workflows, setWorkflows] = useState<WorkflowTemplate[]>(INITIAL_WORKFLOWS);
+    const [workflows, setWorkflows] = useState<WorkflowTemplate[]>([]);
+    const [loading, setLoading] = useState(true);
     const [activeWorkflowId, setActiveWorkflowId] = useState<string | null>(null);
 
     // --- STATE EDITOR (Untuk Workflow yang sedang dipilih) ---
@@ -96,40 +41,59 @@ export default function KoordinasiConfigPage() {
     const [formType, setFormType] = useState<string>("paraf");
     const [formUser, setFormUser] = useState("");
 
+    // --- 1. LOAD DATA ON MOUNT ---
+    const loadWorkflows = async () => {
+        try {
+            setLoading(true);
+            const data = await mailConfigService.getWorkflowTemplates();
+            setWorkflows(data);
+        } catch (error) {
+            toast.error("Gagal memuat template koordinasi");
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    useEffect(() => {
+        loadWorkflows();
+    }, []);
+
     // --- LOGIC: DRAG AND DROP REORDER (FIXED) ---
     const handleReorder = (newOrder: ApprovalLevel[]) => {
-        // PERBAIKAN: Jangan memutasi object (mapping ulang urutan) di sini.
-        // Cukup update urutan array-nya saja agar animasi mulus.
-        // Normalisasi data (urutan 1,2,3) dilakukan nanti saat Save.
         setEditorLevels(newOrder);
     };
 
     // --- LOGIC: CREATE NEW WORKFLOW ---
-    const handleCreateWorkflow = () => {
+    const handleCreateWorkflow = async () => {
         if (!newWfName || !newWfSigner) {
             toast.error("Nama Alur dan Penandatangan Akhir wajib diisi!");
             return;
         }
 
-        const newId = `WF-${Date.now()}`;
-        const newWorkflow: WorkflowTemplate = {
-            id: newId,
-            name: newWfName,
-            description: newWfDesc || "Belum ada deskripsi.",
-            finalSignerRole: newWfSigner,
-            levels: []
-        };
+        try {
+            setLoading(true);
+            const newId = await mailConfigService.saveWorkflowTemplate({
+                name: newWfName,
+                description: newWfDesc || "Belum ada deskripsi.",
+                finalSignerRole: newWfSigner,
+                levels: []
+            });
 
-        setWorkflows(prev => [...prev, newWorkflow]);
-        setActiveWorkflowId(newId);
-        setEditorLevels([]);
+            await loadWorkflows();
+            setActiveWorkflowId(newId);
+            setEditorLevels([]);
 
-        setIsCreateModalOpen(false);
-        setNewWfName("");
-        setNewWfDesc("");
-        setNewWfSigner("");
+            setIsCreateModalOpen(false);
+            setNewWfName("");
+            setNewWfDesc("");
+            setNewWfSigner("");
 
-        toast.success("Alur baru berhasil dibuat. Silakan susun level koordinasi.");
+            toast.success("Alur baru berhasil dibuat. Silakan susun level koordinasi.");
+        } catch (error) {
+            toast.error("Gagal membuat alur baru");
+        } finally {
+            setLoading(false);
+        }
     };
 
     // --- LOGIC: SWITCH VIEW ---
@@ -142,26 +106,33 @@ export default function KoordinasiConfigPage() {
         setActiveWorkflowId(null);
     };
 
-    const handleSaveWorkflow = () => {
+    const handleSaveWorkflow = async () => {
         if (!activeWorkflowId) return;
 
-        // PERBAIKAN: Normalisasi urutan dilakukan DI SINI (saat menyimpan), bukan saat drag.
-        const normalizedLevels = editorLevels.map((lvl, index) => ({
-            ...lvl,
-            urutan: index + 1
-        }));
+        try {
+            setLoading(true);
+            const normalizedLevels = editorLevels.map((lvl, index) => ({
+                ...lvl,
+                urutan: index + 1
+            }));
 
-        setWorkflows(prev => prev.map(wf =>
-            wf.id === activeWorkflowId
-                ? { ...wf, levels: normalizedLevels }
-                : wf
-        ));
+            const activeWf = workflows.find(w => w.id === activeWorkflowId);
+            if (activeWf) {
+                await mailConfigService.saveWorkflowTemplate({
+                    ...activeWf,
+                    levels: normalizedLevels
+                });
+            }
 
-        // Update state lokal juga agar sinkron
-        setEditorLevels(normalizedLevels);
-
-        toast.success("Struktur Alur Berhasil Disimpan!");
-        setActiveWorkflowId(null);
+            await loadWorkflows();
+            setEditorLevels(normalizedLevels);
+            toast.success("Struktur Alur Berhasil Disimpan!");
+            setActiveWorkflowId(null);
+        } catch (error) {
+            toast.error("Gagal menyimpan alur");
+        } finally {
+            setLoading(false);
+        }
     };
 
     const handleAddLevel = () => {
@@ -202,6 +173,7 @@ export default function KoordinasiConfigPage() {
         }
         setIsLevelModalOpen(false);
     };
+    if (loading) return <div className="flex justify-center p-20"><Loading /></div>;
 
     // --- HELPER UI ---
     const getTypeIcon = (type: string) => {

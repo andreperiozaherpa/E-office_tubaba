@@ -7,21 +7,19 @@ import {
 } from "lucide-react";
 import {
     Button, Card, Badge, Modal,
-    Table, TableRow, TableCell, SearchInput
+    Table, TableRow, TableCell, SearchInput, Loading
 } from "@/components/ui/Index";
 import { toast } from "sonner";
 
 // --- IMPORT SERVICE ---
-import {
-    distribusiService,
-    OutgoingLetter,
-    OpdTarget
-} from "@/services/mailDistribusiService";
+import { distribusiService } from "@/services/mailDistribusiService";
+import { OutgoingLetter, OpdTarget } from "@/types/mail";
 
 export default function DistribusiPage() {
     // --- STATE DATA (Dari Service) ---
     const [letters, setLetters] = useState<OutgoingLetter[]>([]);
     const [opdList, setOpdList] = useState<OpdTarget[]>([]);
+    const [loading, setLoading] = useState(true);
 
     // --- STATE UI ---
     const [searchQuery, setSearchQuery] = useState("");
@@ -33,11 +31,24 @@ export default function DistribusiPage() {
     const [searchTarget, setSearchTarget] = useState("");
 
     // --- 1. LOAD DATA ON MOUNT ---
+    const loadData = async () => {
+        try {
+            setLoading(true);
+            const [outgoingData, targetData] = await Promise.all([
+                distribusiService.getOutgoingLetters(),
+                distribusiService.getOpdList()
+            ]);
+            setLetters(outgoingData);
+            setOpdList(targetData);
+        } catch (error) {
+            toast.error("Gagal memuat data distribusi");
+        } finally {
+            setLoading(false);
+        }
+    };
+
     useEffect(() => {
-        // Ambil data surat keluar (Ini akan otomatis sync dengan verified draft)
-        setLetters(distribusiService.getOutgoingLetters());
-        // Ambil master data OPD
-        setOpdList(distribusiService.getOpdList());
+        loadData();
     }, []);
 
     // --- LOGIC: FILTER SURAT ---
@@ -80,17 +91,25 @@ export default function DistribusiPage() {
         }
     };
 
-    const handleSubmitDistribusi = () => {
+    const handleSubmitDistribusi = async () => {
         if (!selectedLetter) return;
 
-        // 1. Panggil Service untuk update data
-        distribusiService.distributeLetter(selectedLetter.id, selectedTargets);
+        try {
+            setLoading(true);
+            // 1. Panggil Service untuk update data
+            await distribusiService.distributeLetter(selectedLetter.id, selectedTargets);
 
-        // 2. Refresh State Lokal untuk update tampilan tabel
-        setLetters(distribusiService.getOutgoingLetters());
+            // 2. Refresh State Lokal untuk update tampilan tabel
+            const updatedLetters = await distribusiService.getOutgoingLetters();
+            setLetters(updatedLetters);
 
-        toast.success(`Surat berhasil didistribusikan ke ${selectedTargets.length} OPD`);
-        setIsModalOpen(false);
+            toast.success(`Surat berhasil didistribusikan ke ${selectedTargets.length} OPD`);
+            setIsModalOpen(false);
+        } catch (error) {
+            toast.error("Gagal mendistribusikan surat");
+        } finally {
+            setLoading(false);
+        }
     };
 
     // --- RENDER HELPERS ---
@@ -101,6 +120,8 @@ export default function DistribusiPage() {
             default: return <Badge variant="soft" color="muted" icon={Send}>Belum</Badge>;
         }
     };
+
+    if (loading) return <div className="flex justify-center p-20"><Loading /></div>;
 
     return (
         <div className="space-y-8 pb-10">

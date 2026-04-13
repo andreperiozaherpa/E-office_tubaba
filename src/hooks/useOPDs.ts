@@ -20,9 +20,39 @@ export const useOPDs = () => {
         }
     }, []);
 
+    const addOPD = async (data: Partial<OPD>) => {
+        try {
+            await opdService.createOPD(data);
+            await fetchOPDs();
+            return { success: true };
+        } catch (err: any) {
+            return { success: false, error: err.message };
+        }
+    };
+
+    const editOPD = async (id: string, data: Partial<OPD>) => {
+        try {
+            await opdService.updateOPD(id, data);
+            await fetchOPDs();
+            return { success: true };
+        } catch (err: any) {
+            return { success: false, error: err.message };
+        }
+    };
+
+    const removeOPD = async (id: string) => {
+        try {
+            await opdService.deleteOPD(id);
+            await fetchOPDs();
+            return { success: true };
+        } catch (err: any) {
+            return { success: false, error: err.message };
+        }
+    };
+
     useEffect(() => {
         fetchOPDs();
     }, [fetchOPDs]);
 
-    return { opds, loading, error, refresh: fetchOPDs };
+    return { opds, loading, error, refresh: fetchOPDs, addOPD, editOPD, removeOPD };
 };

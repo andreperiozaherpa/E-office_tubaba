@@ -11,6 +11,7 @@ interface ModalProps {
     children: React.ReactNode;
     footer?: React.ReactNode;
     size?: "sm" | "md" | "lg" | "xl" | "full";
+    hideHeader?: boolean;
 }
 
 export const Modal = ({
@@ -20,6 +21,7 @@ export const Modal = ({
     children,
     footer,
     size = "md",
+    hideHeader = false,
 }: ModalProps) => {
     // 1. HYDRATION GUARD: Sinkronisasi Server-Client
     const [mounted, setMounted] = useState(false);
@@ -70,23 +72,26 @@ export const Modal = ({
                         className={`
                             relative w-full bg-surface shadow-neumorph rounded-[32px] overflow-hidden
                             flex flex-col border border-white/20 dark:border-white/5
+                            max-h-[90vh]
                             ${sizeMap[size]}
                         `}
                     >
                         {/* Header Section */}
-                        <div className="flex items-center justify-between px-6 py-5 border-b border-border-main/10">
-                            {title ? (
-                                <h3 className="text-sm font-black uppercase tracking-widest text-text-primary italic">
-                                    {title}
-                                </h3>
-                            ) : <div />}
-                            <button
-                                onClick={onClose}
-                                className="w-9 h-9 rounded-xl flex items-center justify-center bg-surface-secondary shadow-neumorph-inset hover:shadow-neumorph transition-all duration-smooth active:scale-95 text-text-muted hover:text-danger-base"
-                            >
-                                <X size={18} />
-                            </button>
-                        </div>
+                        {!hideHeader && (
+                            <div className="flex items-center justify-between px-6 py-5 border-b border-border-main/10">
+                                {title ? (
+                                    <h3 className="text-sm font-black uppercase tracking-widest text-text-primary italic">
+                                        {title}
+                                    </h3>
+                                ) : <div />}
+                                <button
+                                    onClick={onClose}
+                                    className="w-9 h-9 rounded-xl flex items-center justify-center bg-surface-secondary shadow-neumorph-inset hover:shadow-neumorph transition-all duration-smooth active:scale-95 text-text-muted hover:text-danger-base"
+                                >
+                                    <X size={18} />
+                                </button>
+                            </div>
+                        )}
 
                         {/* Content Section (Custom Scrollbar) */}
                         <div className="flex-1 p-6 overflow-y-auto custom-scrollbar min-h-[100px]">

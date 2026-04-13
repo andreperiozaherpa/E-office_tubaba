@@ -1,5 +1,5 @@
 // atom
-export { Button } from "@/components/ui//atom/Button";
+export { Button } from "@/components/ui/atom/Button";
 export { Input } from "@/components/ui/atom/Input";
 export { TextArea } from "@/components/ui/atom/TextArea";
 export { Checkbox } from "@/components/ui/atom/Checkbox";

@@ -1,12 +1,15 @@
 "use client";
 
-import React from "react";
-import { Sidebar, NavItem, Header, Footer } from "@/components/ui/Index";
-import { Layers, LayoutDashboard, Palette, Mail, FilePlus, Share2, Settings, MonitorCog, Building2, Users } from "lucide-react";
+import React, { useEffect } from "react";
+import { Sidebar, NavItem, Header, Footer, Loading } from "@/components/ui/Index";
+import { Layers, LayoutDashboard, Palette, Mail, FilePlus, Share2, Settings, MonitorCog, Building2, Users, Castle } from "lucide-react";
+import { useAuth } from "@/context/AuthContext";
+import { useRouter } from "next/navigation";
 
 // Menu Configuration
 const menuItems: NavItem[] = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
+  { href: "/structure", label: "Penempatan Pegawai", icon: Castle },
   {
     href: "/mail",
     label: "Surat",
@@ -91,6 +94,14 @@ export default function PagesLayout({
   children: React.ReactNode;
   activeColor?: "primary" | "success" | "danger" | "warning" | "info" | "teal" | "peach" | "lime";
 }) {
+  const { isAuthenticated, isLoading } = useAuth();
+  const router = useRouter();
+
+  useEffect(() => {
+    if (!isLoading && !isAuthenticated) {
+      router.replace("/login");
+    }
+  }, [isAuthenticated, isLoading, router]);
 
   // Apply CSS Variables for Theme
   const themeStyles = {
@@ -99,6 +110,14 @@ export default function PagesLayout({
     "--theme-hover": `var(--${activeColor}-hover)`,
     "--theme-glow": `var(--${activeColor}-glow)`,
   } as React.CSSProperties;
+
+  if (isLoading || !isAuthenticated) {
+    return (
+      <div className="flex h-screen w-screen items-center justify-center bg-main-bg">
+        <Loading size="lg" />
+      </div>
+    );
+  }
 
   return (
     // Wrapper div ini menggantikan fungsi body di layout sebelumnya

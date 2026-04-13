@@ -23,6 +23,11 @@ export const Avatar = ({
     ...props
 }: AvatarProps) => {
     const [imageError, setImageError] = useState(false);
+    
+    // Reset error state when src changes
+    React.useEffect(() => {
+        setImageError(false);
+    }, [src]);
 
     const sizeMap = {
         sm: { container: "w-12 h-12", rim: "p-[3px]", indicator: "w-3 h-3" },

@@ -10,6 +10,18 @@ export interface OPD {
     parent_id?: string; // Untuk struktur UPTD
 }
 
+export interface UPTD extends OPD {
+    opd_id: string;
+    parent_opd_name?: string;
+    tipe: string;
+}
+
+export interface OrgCategory {
+    id: string;
+    name: string;
+    description: string;
+}
+
 export interface OPDStats {
     total: number;
     active: number;

@@ -1,0 +1,35 @@
+[
+    {
+        "id": "UPTD-001",
+        "nama": "UPTD Puskesmas Panaragan Jaya",
+        "kode": "PKM-PJ",
+        "alamat": "Panaragan Jaya, Tubaba",
+        "telepon": "08234567891",
+        "email": "pkm.panaragan@tubaba.go.id",
+        "status": "active",
+        "parent_id": "OPD-004",
+        "parent_opd_name": "Dinas Kesehatan"
+    },
+    {
+        "id": "UPTD-002",
+        "nama": "UPTD Puskesmas Mulya Asri",
+        "kode": "PKM-MA",
+        "alamat": "Mulya Asri, Tubaba",
+        "telepon": "08234567892",
+        "email": "pkm.mulyaasri@tubaba.go.id",
+        "status": "active",
+        "parent_id": "OPD-004",
+        "parent_opd_name": "Dinas Kesehatan"
+    },
+    {
+        "id": "UPTD-003",
+        "nama": "UPTD Terminal Mulya Asri",
+        "kode": "TRM-MA",
+        "alamat": "Mulya Asri, Tubaba",
+        "telepon": "08123456782",
+        "email": "terminal.ma@tubaba.go.id",
+        "status": "active",
+        "parent_id": "OPD-005",
+        "parent_opd_name": "Dinas Perhubungan"
+    }
+]

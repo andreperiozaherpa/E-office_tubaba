@@ -3,11 +3,15 @@
 import React, { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Radiation, LogOut, Settings2, Menu, X } from "lucide-react";
-import { NavMenu, Avatar, Button, ThemeToggle } from "@/components/ui/Index";
+import { NavMenu, Avatar, Button, ThemeToggle, Card, Typography } from "@/components/ui/Index";
 import Image from "next/image";
+import { useAuth } from "@/context/AuthContext";
+import { useRouter } from "next/navigation";
 
 export const Sidebar = ({ menuItems }: { menuItems: any[] }) => {
     const [isMobileOpen, setIsMobileOpen] = useState(false);
+    const { user, logout } = useAuth();
+    const router = useRouter();
     const closeSidebar = () => setIsMobileOpen(false);
 
     return (
@@ -97,25 +101,56 @@ export const Sidebar = ({ menuItems }: { menuItems: any[] }) => {
                     </div>
                 </div>
 
-                {/* USER PROFILE SECTION */}
-                <div className="p-6 mt-auto border-t border-border-main/10 bg-surface-secondary/20 shrink-0">
-                    <div className="p-4 rounded-[var(--border-radius)] bg-surface shadow-neumorph border border-white/5 space-y-4">
-                        <div className="flex items-center gap-3">
-                            <Avatar src="/logotubaba.png" size="md" />
-                            <div className="flex-1 min-w-0">
-                                <p className="text-xs font-black text-text-primary truncate uppercase italic">Admin System</p>
-                                <div className="flex items-center gap-1.5 mt-0.5">
-                                    <div style={{ backgroundColor: 'var(--theme-base)', boxShadow: 'var(--theme-glow)' }} className="w-1.5 h-1.5 rounded-full" />
-                                    <span className="text-[9px] font-bold text-text-muted uppercase">Lvl 4</span>
+                {/* USER PROFILE SECTION - ENHANCED PREMIUM UI */}
+                <div className="p-6 mt-auto border-t border-border-main/5 bg-gradient-to-t from-surface-secondary/20 to-transparent shrink-0 relative overflow-hidden">
+                    <div className="absolute bottom-0 right-0 w-32 h-32 bg-primary-base/5 blur-[60px] rounded-full pointer-events-none" />
+
+                    <Card variant="glass" padding="none" className="relative z-10 p-4 border-white/5 shadow-neumorph-inset bg-surface/40 overflow-hidden group">
+                        {/* Status Header */}
+                        <div className="flex items-center gap-4 mb-4">
+                            <div className="relative">
+                                <Avatar
+                                    src={user?.url_profile_img || ""}
+                                    size="md"
+                                    className="ring-2 ring-white/5 shadow-lg"
+                                />
+                                <div className="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 bg-surface rounded-full flex items-center justify-center shadow-sm">
+                                    <div className="w-2 h-2 bg-success-base rounded-full animate-pulse shadow-[0_0_8px_var(--success-glow)]" />
                                 </div>
                             </div>
-                            <Button variant="expel" className="w-8 h-8 !p-0 rounded-xl shrink-0"><Settings2 size={14} /></Button>
+
+                            <div className="flex-1 min-w-0">
+                                <Typography variant="overline" className="text-primary-base block mb-0.5">
+                                    {user?.role?.name || "Pegawai"}
+                                </Typography>
+                                <Typography variant="body" className="font-black italic truncate uppercase tracking-tight !text-[11px] block leading-none">
+                                    {user?.name || "Admin System"}
+                                </Typography>
+                            </div>
+
+                            <Button
+                                variant="expel"
+                                className="w-9 h-9 !p-0 rounded-2xl shrink-0 hover:bg-primary-base/10 hover:text-primary-base transition-all active:scale-90"
+                                onClick={() => {
+                                    router.push("/profile");
+                                    closeSidebar();
+                                }}
+                            >
+                                <Settings2 size={16} />
+                            </Button>
                         </div>
-                        <Button variant="danger" className="w-full justify-start gap-3 rounded-2xl group text-[10px]">
-                            <LogOut size={12} className="text-danger-base" />
-                            <span className="font-bold uppercase tracking-widest text-text-primary">Terminate</span>
+
+                        {/* Logout Button - Deep Sunken Style */}
+                        <Button
+                            variant="danger"
+                            className="w-full h-10 justify-center gap-3 rounded-[20px] shadow-neumorph transition-all active:scale-[0.98] group/btn overflow-hidden relative"
+                            onClick={() => logout()}
+                        >
+                            <div className="absolute inset-0 bg-white/5 opacity-0 group-hover/btn:opacity-100 transition-opacity" />
+                            <LogOut size={14} className="group-hover/btn:-translate-x-1 transition-transform relative z-10" />
+                            <span className="font-black uppercase tracking-[0.25em] italic text-[9px] relative z-10 text-white">LOGOUT</span>
                         </Button>
-                    </div>
+                    </Card>
                 </div>
             </aside>
         </>

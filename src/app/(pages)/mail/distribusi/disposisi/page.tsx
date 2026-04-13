@@ -7,22 +7,20 @@ import {
 } from "lucide-react";
 import {
     Button, Card, Badge, Modal,
-    Table, TableRow, TableCell
+    Table, TableRow, TableCell, Loading
 } from "@/components/ui/Index";
 import { toast } from "sonner";
 import { motion, AnimatePresence } from "framer-motion";
 
 // --- IMPORT SERVICE ---
-import {
-    distribusiService,
-    IncomingLetter,
-    OrgNode
-} from "@/services/mailDistribusiService";
+import { distribusiService } from "@/services/mailDistribusiService";
+import { IncomingLetter, OrgNode } from "@/types/mail";
 
 export default function DisposisiPage() {
     // --- STATE DATA (Dari Service) ---
     const [letters, setLetters] = useState<IncomingLetter[]>([]);
     const [orgTree, setOrgTree] = useState<OrgNode[]>([]);
+    const [loading, setLoading] = useState(true);
 
     // --- STATE UI ---
     const [searchQuery, setSearchQuery] = useState("");
@@ -41,11 +39,24 @@ export default function DisposisiPage() {
     const [searchTarget, setSearchTarget] = useState("");
 
     // --- 1. LOAD DATA ON MOUNT ---
+    const loadData = async () => {
+        try {
+            setLoading(true);
+            const [incomingData, treeData] = await Promise.all([
+                distribusiService.getIncomingLetters(),
+                distribusiService.getOrgTree()
+            ]);
+            setLetters(incomingData);
+            setOrgTree(treeData);
+        } catch (error) {
+            toast.error("Gagal memuat data disposisi");
+        } finally {
+            setLoading(false);
+        }
+    };
+
     useEffect(() => {
-        // Ambil Data Surat Masuk (Inbox)
-        setLetters(distribusiService.getIncomingLetters());
-        // Ambil Data Struktur Organisasi (SOTK)
-        setOrgTree(distribusiService.getOrgTree());
+        loadData();
     }, []);
 
     // --- HANDLERS ---
@@ -55,21 +66,29 @@ export default function DisposisiPage() {
         setIsModalOpen(true);
     };
 
-    const handleSubmitDisposisi = () => {
+    const handleSubmitDisposisi = async () => {
         if (!selectedLetter) return;
 
-        // 1. Panggil Service Update
-        distribusiService.processDisposition(selectedLetter.id, {
-            kepada: formDisp.kepada,
-            instruksi: formDisp.instruksi,
-            catatan: formDisp.catatan
-        });
+        try {
+            setLoading(true);
+            // 1. Panggil Service Update
+            await distribusiService.processDisposition(selectedLetter.id, {
+                kepada: formDisp.kepada,
+                instruksi: formDisp.instruksi,
+                catatan: formDisp.catatan
+            });
 
-        // 2. Refresh Data Lokal
-        setLetters(distribusiService.getIncomingLetters());
+            // 2. Refresh Data Lokal
+            const updatedLetters = await distribusiService.getIncomingLetters();
+            setLetters(updatedLetters);
 
-        toast.success(`Disposisi dikirim ke ${formDisp.kepada.length} penerima`);
-        setIsModalOpen(false);
+            toast.success(`Disposisi dikirim ke ${formDisp.kepada.length} penerima`);
+            setIsModalOpen(false);
+        } catch (error) {
+            toast.error("Gagal mengirim disposisi");
+        } finally {
+            setLoading(false);
+        }
     };
 
     // --- TREE LOGIC ---
@@ -162,13 +181,11 @@ export default function DisposisiPage() {
                                 <X size={12} className="cursor-pointer hover:text-danger-active" onClick={() => removeSingleSelection(node.label)} />
                             </span>
 
-                            {/* --- BAGIAN INI YANG DITAMBAHKAN --- */}
                             {shouldRenderChildren && (
                                 <span className="text-[9px] text-primary-base font-bold opacity-50 italic">
                                     Membawahi:
                                 </span>
                             )}
-                            {/* ----------------------------------- */}
                         </div>
 
                         {shouldRenderChildren && (
@@ -185,6 +202,8 @@ export default function DisposisiPage() {
             return null;
         });
     };
+
+    if (loading) return <div className="flex justify-center p-20"><Loading /></div>;
 
     return (
         <div className="space-y-8 pb-10">

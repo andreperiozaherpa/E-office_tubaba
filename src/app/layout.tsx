@@ -3,6 +3,7 @@ import localFont from "next/font/local";
 import "./globals.css";
 import { ToastProvider } from "@/components/providers/ToastProvider";
 import { Toaster } from "sonner";
+import { AuthProvider } from "@/context/AuthContext";
 
 // Konfigurasi Font
 const tubabaFont = localFont({
@@ -29,9 +30,11 @@ export default function RootLayout({
   return (
     <html lang="id">
       <body className={`${tubabaFont.variable} font-sans bg-main-bg text-text-primary antialiased`}>
-        <ToastProvider>
-          {children}
-        </ToastProvider>
+        <AuthProvider>
+          <ToastProvider>
+            {children}
+          </ToastProvider>
+        </AuthProvider>
 
         {/* Global Toaster Configuration */}
         <Toaster

@@ -1,0 +1,80 @@
+[
+  {
+    "id": "AGD-001",
+    "noSuratAsli": "005/123/KEMENDAGRI/2026",
+    "pengirim": "Kementerian Dalam Negeri",
+    "perihal": "Undangan Rakornas Kepala Daerah 2026",
+    "tglTerima": "2026-02-12",
+    "tglSurat": "2026-02-10",
+    "sifat": "Penting",
+    "fileUrl": "/uploads/surat-masuk/undangan-rakornas.pdf",
+    "status": "registered",
+    "tujuanSurat": "Kepala Dinas"
+  },
+  {
+    "id": "AGD-002",
+    "noSuratAsli": "B-120/KEMENPAN-RB/2026",
+    "pengirim": "Kementerian PAN-RB",
+    "perihal": "Surat Edaran Penerapan Sistem Merit di Pemerintah Daerah",
+    "tglTerima": "2026-02-14",
+    "tglSurat": "2026-02-11",
+    "sifat": "Biasa",
+    "fileUrl": "/uploads/surat-masuk/se-sistem-merit.pdf",
+    "status": "dispositioned",
+    "tujuanSurat": "Sekretaris Daerah",
+    "historyDisposisi": [
+      {
+        "kepada": ["Kepala BKD", "Kepala Diskominfo"],
+        "instruksi": ["Tindaklanjuti sesuai ketentuan yang berlaku", "Buat laporan implementasi"],
+        "catatan": "Harap segera dilaksanakan sebelum akhir bulan.",
+        "tanggal": "2026-02-15",
+        "oleh": "Sekretaris Daerah"
+      }
+    ]
+  },
+  {
+    "id": "AGD-003",
+    "noSuratAsli": "050/200/BKPSDM/2026",
+    "pengirim": "Badan Kepegawaian Prov. Lampung",
+    "perihal": "Pemberitahuan Jadwal Seleksi Kompetensi ASN 2026",
+    "tglTerima": "2026-02-20",
+    "tglSurat": "2026-02-18",
+    "sifat": "Penting",
+    "fileUrl": "/uploads/surat-masuk/jadwal-seleksi-asn.pdf",
+    "status": "registered",
+    "tujuanSurat": "Kepala BKD"
+  },
+  {
+    "id": "AGD-004",
+    "noSuratAsli": "180/75/SETDA-PROV/2026",
+    "pengirim": "Sekretariat Daerah Provinsi Lampung",
+    "perihal": "Undangan Rapat Koordinasi Percepatan Pembangunan Daerah",
+    "tglTerima": "2026-02-22",
+    "tglSurat": "2026-02-21",
+    "sifat": "Rahasia",
+    "fileUrl": null,
+    "status": "archived",
+    "tujuanSurat": "Bupati",
+    "historyDisposisi": [
+      {
+        "kepada": ["Sekretaris Daerah"],
+        "instruksi": ["Hadir mewakili Bupati"],
+        "catatan": "Bupati sedang dinas luar.",
+        "tanggal": "2026-02-22",
+        "oleh": "Bupati Tubaba"
+      }
+    ]
+  },
+  {
+    "id": "AGD-005",
+    "noSuratAsli": "S-421/BPKP/2026",
+    "pengirim": "BPKP Perwakilan Lampung",
+    "perihal": "Konfirmasi Jadwal Audit Laporan Keuangan TA 2025",
+    "tglTerima": "2026-03-01",
+    "tglSurat": "2026-02-27",
+    "sifat": "Penting",
+    "fileUrl": "/uploads/surat-masuk/konfirmasi-audit-bpkp.pdf",
+    "status": "registered",
+    "tujuanSurat": "Kepala Dinas"
+  }
+]

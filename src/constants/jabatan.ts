@@ -1,8 +1,11 @@
-function formatJabatan(kode: string): string {
-  const map: Record<string, string> = {
-    bupati: "Bupati Tubaba",
-    sekda: "Sekretaris Daerah",
-    kadis: "Kepala Dinas",
-  };
-  return map[kode.toLowerCase()] || kode.toUpperCase();
-}
+/**
+ * CONSTANTS: Jabatan Mapping
+ * Berisi referensi data jabatan statis agar mudah dikelola di satu tempat.
+ */
+export const JABATAN_MAP: Record<string, string> = {
+  bupati: "Bupati Tubaba",
+  sekda: "Sekretaris Daerah",
+  kadis: "Kepala Dinas",
+  asisten: "Asisten Bidang Pemerintahan",
+  kabag: "Kepala Bagian",
+};

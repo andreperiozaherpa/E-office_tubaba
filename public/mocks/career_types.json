@@ -1,0 +1,5 @@
+[
+    { "id": "CT-1", "name": "Jabatan Struktural", "description": "Jabatan yang menunjukkan tugas, tanggung jawab, wewenang, dan hak seseorang dalam rangka memimpin suatu satuan organisasi." },
+    { "id": "CT-2", "name": "Jabatan Fungsional Umum", "description": "Jabatan fungsional yang tugasnya bersifat umum dan administratif." },
+    { "id": "CT-3", "name": "Jabatan Fungsional Tertentu", "description": "Jabatan fungsional yang memerlukan keahlian atau keterampilan tertentu yang dibuktikan dengan sertifikasi." }
+]

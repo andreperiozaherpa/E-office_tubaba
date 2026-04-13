@@ -1,0 +1,173 @@
+[
+  {
+    "id": "DFT-2026-001",
+    "nomorSurat": "005/12/KOMINFO/2026",
+    "perihal": "Nota Dinas Pengadaan Server Hub Tubaba",
+    "kategori": "nota",
+    "tanggal": "2026-02-01",
+    "penandatangan": "WF-002",
+    "visualisasi": "true",
+    "fileUrl": "/uploads/dokumen/formulir.pdf",
+    "status": "draft",
+    "progress": 25,
+    "posisiSaatIni": "Kasubag / Analis",
+    "lastUpdate": "2026-02-01T10:00:00Z",
+    "workflow": [
+      {
+        "id": 1,
+        "id_user": "USR-001",
+        "name": "Zaidir Alami",
+        "role": "Kasubag / Analis",
+        "status": "current",
+        "metadata": null,
+        "isTTE": false
+      },
+      {
+        "id": 2,
+        "id_user": "KABAG-01",
+        "name": "Kepala Bagian",
+        "role": "Kepala Bagian",
+        "status": "pending",
+        "metadata": null,
+        "isTTE": false
+      },
+      {
+        "id": 3,
+        "id_user": "ASISTEN-01",
+        "name": "Asisten Terkait",
+        "role": "Asisten Terkait",
+        "status": "pending",
+        "metadata": null,
+        "isTTE": false
+      },
+      {
+        "id": 4,
+        "id_user": "SEKDA-01",
+        "name": "Sekretaris Daerah",
+        "role": "Sekretaris Daerah",
+        "status": "pending",
+        "metadata": null,
+        "isTTE": true
+      }
+    ]
+  },
+  {
+    "id": "DFT-2026-002",
+    "nomorSurat": "005/99/UND/2026",
+    "perihal": "Undangan Rapat Evaluasi Kinerja Triwulan",
+    "kategori": "undangan",
+    "tanggal": "2026-01-31",
+    "penandatangan": "WF-001",
+    "visualisasi": "false",
+    "fileUrl": "/uploads/dokumen/laporan.pdf",
+    "status": "review",
+    "progress": 60,
+    "posisiSaatIni": "Kabag Hukum",
+    "lastUpdate": "2026-01-31T14:30:00Z",
+    "workflow": [
+      {
+        "id": 1,
+        "id_user": "USR-001",
+        "name": "Zaidir Alami",
+        "role": "Pendraft (OPD)",
+        "status": "completed",
+        "metadata": "DRAFT-OK",
+        "isTTE": false
+      },
+      {
+        "id": 2,
+        "id_user": "HUKUM-01",
+        "name": "Kabag Hukum",
+        "role": "Kabag Hukum",
+        "status": "revision",
+        "metadata": null,
+        "isTTE": false,
+        "noteTitle": "Koreksi Kabag Hukum",
+        "instructionPoints": [
+          "Perbaiki tanggal rapat",
+          "Tambahkan lampiran peserta"
+        ]
+      },
+      {
+        "id": 3,
+        "id_user": "ASISTEN-01",
+        "name": "Asisten I/II/III",
+        "role": "Asisten I/II/III",
+        "status": "pending",
+        "metadata": null,
+        "isTTE": false
+      },
+      {
+        "id": 4,
+        "id_user": "SEKDA-01",
+        "name": "Sekretaris Daerah",
+        "role": "Sekretaris Daerah",
+        "status": "pending",
+        "metadata": null,
+        "isTTE": false
+      },
+      {
+        "id": 5,
+        "id_user": "BUPATI-01",
+        "name": "Bupati Tubaba",
+        "role": "Bupati Tubaba",
+        "status": "pending",
+        "metadata": null,
+        "isTTE": true
+      }
+    ]
+  },
+  {
+    "id": "DFT-2026-003",
+    "nomorSurat": "820/15/BKD/2026",
+    "perihal": "Surat Tugas Seminar Nasional Kepegawaian",
+    "kategori": "sk",
+    "tanggal": "2026-02-05",
+    "penandatangan": "WF-003",
+    "visualisasi": "true",
+    "fileUrl": "/uploads/dokumen/sk-tugas.pdf",
+    "status": "verified",
+    "progress": 100,
+    "posisiSaatIni": "Kepala Dinas",
+    "lastUpdate": "2026-02-07T09:00:00Z",
+    "workflow": [
+      {
+        "id": 1,
+        "id_user": "USR-002",
+        "name": "John Doe, S.Kom",
+        "role": "Staf Pelaksana",
+        "status": "completed",
+        "metadata": null,
+        "isTTE": false
+      },
+      {
+        "id": 2,
+        "id_user": "KASIE-01",
+        "name": "Kasi Pengembangan SDM",
+        "role": "Kasi / Kasubag",
+        "status": "completed",
+        "metadata": null,
+        "isTTE": false
+      },
+      {
+        "id": 3,
+        "id_user": "KABID-01",
+        "name": "Kabid Mutasi & Pengembangan",
+        "role": "Kepala Bidang",
+        "status": "completed",
+        "metadata": null,
+        "isTTE": false
+      },
+      {
+        "id": 4,
+        "id_user": "KADIS-01",
+        "name": "Kepala Dinas BKD",
+        "role": "Kepala Dinas",
+        "status": "completed",
+        "metadata": null,
+        "isTTE": true,
+        "timestamp": "2026-02-07T09:00:00Z"
+      }
+    ]
+  }
+]

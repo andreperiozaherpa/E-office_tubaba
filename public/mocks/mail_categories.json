@@ -1,0 +1,7 @@
+[
+  { "id": "KAT-001", "nama": "Nota Dinas", "kode": "nota", "deskripsi": "Naskah dinas internal antar pejabat.", "status": "active", "jumlahDokumen": 142 },
+  { "id": "KAT-002", "nama": "Undangan", "kode": "undangan", "deskripsi": "Surat pemanggilan acara resmi.", "status": "active", "jumlahDokumen": 89 },
+  { "id": "KAT-003", "nama": "Surat Edaran", "kode": "edaran", "deskripsi": "Pemberitahuan atau instruksi massal.", "status": "active", "jumlahDokumen": 34 },
+  { "id": "KAT-004", "nama": "Surat Keputusan", "kode": "sk", "deskripsi": "Penetapan kebijakan atau keputusan.", "status": "active", "jumlahDokumen": 12 },
+  { "id": "KAT-005", "nama": "Laporan", "kode": "laporan", "deskripsi": "Dokumen pelaporan kegiatan atau pertanggungjawaban.", "status": "active", "jumlahDokumen": 56 }
+]

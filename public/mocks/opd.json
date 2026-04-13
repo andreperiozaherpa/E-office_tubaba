@@ -1,0 +1,48 @@
+[
+    {
+        "id": "OPD-001",
+        "nama": "Dinas Komunikasi dan Informatika",
+        "kode": "DISKOMINFO",
+        "alamat": "Jl. Merdeka No. 123",
+        "telepon": "08123456789",
+        "email": "diskominfo@tubaba.go.id",
+        "website": "https://diskominfo.tubaba.go.id",
+        "status": "active"
+    },
+    {
+        "id": "OPD-002",
+        "nama": "Sekretariat Daerah",
+        "kode": "SETDA",
+        "alamat": "Jl. Balaikota No. 1",
+        "telepon": "08987654321",
+        "email": "setda@tubaba.go.id",
+        "status": "active"
+    },
+    {
+        "id": "OPD-003",
+        "nama": "Badan Kepegawaian Daerah",
+        "kode": "BKD",
+        "alamat": "Jl. Pendidikan No. 45",
+        "telepon": "08112233445",
+        "email": "bkd@tubaba.go.id",
+        "status": "active"
+    },
+    {
+        "id": "OPD-004",
+        "nama": "Dinas Kesehatan",
+        "kode": "DINKES",
+        "alamat": "Jl. Kesehatan No. 10",
+        "telepon": "08234567890",
+        "email": "dinkes@tubaba.go.id",
+        "status": "active"
+    },
+    {
+        "id": "OPD-005",
+        "nama": "Dinas Perhubungan",
+        "kode": "DISHUB",
+        "alamat": "Jl. Perhubungan No. 7",
+        "telepon": "08345678901",
+        "email": "dishub@tubaba.go.id",
+        "status": "active"
+    }
+]

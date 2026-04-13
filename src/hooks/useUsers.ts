@@ -20,9 +20,43 @@ export const useUsers = () => {
         }
     }, []);
 
+    const addUser = async (data: Partial<User> & { password?: string }) => {
+        try {
+            await userService.createUser(data);
+            await fetchUsers();
+            return { success: true };
+        } catch (err: any) {
+            return { success: false, error: err.message };
+        }
+    };
+
+    const editUser = async (id: string, data: Partial<User>) => {
+        try {
+            await userService.updateUser(id, data);
+            await fetchUsers();
+            return { success: true };
+        } catch (err: any) {
+            return { success: false, error: err.message };
+        }
+    };
+
+    const removeUser = async (id: string) => {
+        try {
+            await userService.deleteUser(id);
+            await fetchUsers();
+            return { success: true };
+        } catch (err: any) {
+            return { success: false, error: err.message };
+        }
+    };
+
     useEffect(() => {
         fetchUsers();
     }, [fetchUsers]);
 
-    return { users, loading, error, refresh: fetchUsers };
+    return { 
+        users, loading, error, 
+        refresh: fetchUsers, 
+        addUser, editUser, removeUser 
+    };
 };

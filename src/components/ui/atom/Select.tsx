@@ -23,6 +23,7 @@ interface SelectProps extends Omit<React.HTMLAttributes<HTMLDivElement>, 'onChan
     isLoading?: boolean;
     error?: string;
     variant?: "neumorph" | "glass";
+    disabled?: boolean;
 }
 
 export const Select = ({
@@ -37,6 +38,7 @@ export const Select = ({
     error,
     variant = "neumorph",
     className = "",
+    disabled = false,
     id,
     ...props
 }: SelectProps) => {
@@ -55,9 +57,11 @@ export const Select = ({
 
     // 2. PERFORMANCE: Filter opsi hanya saat input/opsi berubah
     const filteredOptions = useMemo(() => {
-        return options.filter(opt =>
-            opt.label.toLowerCase().includes(searchTerm.toLowerCase())
-        );
+        return options.filter(opt => {
+            const label = String(opt.label || "").toLowerCase();
+            const search = String(searchTerm || "").toLowerCase();
+            return label.includes(search);
+        });
     }, [options, searchTerm]);
 
     // 3. UX: Menutup dropdown saat klik di luar area
@@ -116,7 +120,7 @@ export const Select = ({
                     role="combobox"
                     aria-expanded={isOpen}
                     aria-haspopup="listbox"
-                    onClick={() => !isLoading && setIsOpen(!isOpen)}
+                    onClick={() => !isLoading && !disabled && setIsOpen(!isOpen)}
                     className={`
                         min-h-[48px] px-4 py-2 rounded-2xl flex items-center justify-between gap-2
                         bg-surface-secondary shadow-neumorph-inset cursor-pointer
@@ -124,6 +128,7 @@ export const Select = ({
                         ${isOpen ? "border-[var(--theme-base)]/20" : ""}
                         ${error ? "border-danger-base/30" : ""}
                         ${isLoading ? "opacity-70 cursor-wait" : ""}
+                        ${disabled ? "opacity-50 cursor-not-allowed pointer-events-none" : ""}
                     `.trim()}
                 >
                     <div className="flex flex-wrap gap-1.5 flex-1 overflow-hidden">
@@ -186,14 +191,14 @@ export const Select = ({
 
                             <div role="listbox" className="max-h-60 overflow-y-auto space-y-1 custom-scrollbar px-1">
                                 {filteredOptions.length > 0 ? (
-                                    filteredOptions.map(option => {
+                                    filteredOptions.map((option, index) => {
                                         const isSelected = multiple
                                             ? Array.isArray(value) && value.includes(option.value)
                                             : value === option.value;
 
                                         return (
                                             <div
-                                                key={option.value}
+                                                key={`${option.value}-${index}`}
                                                 role="option"
                                                 aria-selected={isSelected}
                                                 onClick={() => handleSelect(option)}

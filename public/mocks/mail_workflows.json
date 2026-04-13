@@ -1,0 +1,130 @@
+[
+  {
+    "id": "WF-001",
+    "name": "Protokol Utama (Bupati)",
+    "description": "Digunakan untuk Perbup, SK Bupati, dan Surat Keluar External.",
+    "finalSignerRole": "Bupati Tubaba",
+    "levels": [
+      {
+        "id": "L1",
+        "urutan": 1,
+        "roleName": "Pendraft (OPD)",
+        "userId": "ANY",
+        "type": "draft",
+        "isFinal": false
+      },
+      {
+        "id": "L2",
+        "urutan": 2,
+        "roleName": "Kabag Hukum",
+        "userId": "HUKUM-01",
+        "type": "review",
+        "isFinal": false
+      },
+      {
+        "id": "L3",
+        "urutan": 3,
+        "roleName": "Asisten I/II/III",
+        "userId": "ASISTEN-01",
+        "type": "paraf",
+        "isFinal": false
+      },
+      {
+        "id": "L4",
+        "urutan": 4,
+        "roleName": "Sekretaris Daerah",
+        "userId": "SEKDA-01",
+        "type": "paraf",
+        "isFinal": false
+      },
+      {
+        "id": "L5",
+        "urutan": 5,
+        "roleName": "Bupati Tubaba",
+        "userId": "BUPATI-01",
+        "type": "tte",
+        "isFinal": true
+      }
+    ]
+  },
+  {
+    "id": "WF-002",
+    "name": "Hirarki Sekretariat (Sekda)",
+    "description": "Untuk Nota Dinas Internal dan Surat Undangan Rapat Staf.",
+    "finalSignerRole": "Sekretaris Daerah",
+    "levels": [
+      {
+        "id": "S1",
+        "urutan": 1,
+        "roleName": "Kasubag / Analis",
+        "userId": "ANY",
+        "type": "draft",
+        "isFinal": false
+      },
+      {
+        "id": "S2",
+        "urutan": 2,
+        "roleName": "Kepala Bagian",
+        "userId": "KABAG-01",
+        "type": "paraf",
+        "isFinal": false
+      },
+      {
+        "id": "S3",
+        "urutan": 3,
+        "roleName": "Asisten Terkait",
+        "userId": "ASISTEN-01",
+        "type": "paraf",
+        "isFinal": false
+      },
+      {
+        "id": "S4",
+        "urutan": 4,
+        "roleName": "Sekretaris Daerah",
+        "userId": "SEKDA-01",
+        "type": "tte",
+        "isFinal": true
+      }
+    ]
+  },
+  {
+    "id": "WF-003",
+    "name": "Otoritas OPD (Kepala Dinas)",
+    "description": "Surat Tugas, Surat Cuti, dan Nota Internal Dinas.",
+    "finalSignerRole": "Kepala Dinas",
+    "levels": [
+      {
+        "id": "D1",
+        "urutan": 1,
+        "roleName": "Staf Pelaksana",
+        "userId": "ANY",
+        "type": "draft",
+        "isFinal": false
+      },
+      {
+        "id": "D2",
+        "urutan": 2,
+        "roleName": "Kasi / Kasubag",
+        "userId": "KASIE-01",
+        "type": "review",
+        "isFinal": false
+      },
+      {
+        "id": "D3",
+        "urutan": 3,
+        "roleName": "Kepala Bidang",
+        "userId": "KABID-01",
+        "type": "paraf",
+        "isFinal": false
+      },
+      {
+        "id": "D4",
+        "urutan": 4,
+        "roleName": "Kepala Dinas",
+        "userId": "KADIS-01",
+        "type": "tte",
+        "isFinal": true
+      }
+    ]
+  }
+]

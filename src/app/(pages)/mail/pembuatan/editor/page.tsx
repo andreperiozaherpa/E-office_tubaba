@@ -6,14 +6,18 @@ import {
     Zap, Info, Calendar, Hash, AlignLeft, Save
 } from "lucide-react";
 import {
-    Button, Badge, FileUploader, Typography, Card, Select
+    Button, Badge, FileUploader, Typography, Card, Select, Loading
 } from "@/components/ui/Index";
 import { useRouter, useSearchParams } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import { toast } from "sonner";
 
 // --- IMPORT SERVICE ---
-import { pembuatanService, DraftSurat, KategoriSurat } from "@/services/mailPembuatanService";
+import { pembuatanService } from "@/services/mailPembuatanService";
+import { mailConfigService } from "@/services/mailConfigService";
+import { userService } from "@/services/userService";
+import { DraftSurat, KategoriSurat, WorkflowTemplate } from "@/types/mail";
+import { mapTemplateToSteps } from "@/utils/mailHelpers";
 
 export default function SuratEditorPage() {
     const router = useRouter();
@@ -32,46 +36,112 @@ export default function SuratEditorPage() {
     const [nomorSurat, setNomorSurat] = useState("");
     const [perihal, setPerihal] = useState("");
 
-    // Status Draft (untuk menentukan apakah tombol Ajukan aktif)
+    // --- NEW: WORKFLOW TEMPLATES STATE ---
+    const [workflowTemplates, setWorkflowTemplates] = useState<WorkflowTemplate[]>([]);
+    const [isLoadTemplates, setIsLoadTemplates] = useState(false);
+
+    // --- NEW: ASSIGNMENT STATES ---
+    const [availableUsers, setAvailableUsers] = useState<{ label: string; value: string }[]>([]);
+    const [parafAssignments, setParafAssignments] = useState<Record<string, { userId: string, roleName: string, isFinal: boolean }>>({});
+
+    const selectedWorkflow = useMemo(() => {
+        return workflowTemplates.find(wf => wf.id === penandatangan);
+    }, [workflowTemplates, penandatangan]);
+
+    const parafLevels = useMemo(() => {
+        return selectedWorkflow?.levels || [];
+    }, [selectedWorkflow]);
+
     const [currentStatus, setCurrentStatus] = useState<string>("");
 
     const [isLoadingData, setIsLoadingData] = useState(false);
     const [showErrors, setShowErrors] = useState(false);
 
+    // --- 1. LOAD WORKFLOW TEMPLATES ON MOUNT ---
+    useEffect(() => {
+        const loadTemplates = async () => {
+            try {
+                setIsLoadTemplates(true);
+                const data = await mailConfigService.getWorkflowTemplates();
+                setWorkflowTemplates(data);
+            } catch (error) {
+                console.error("Gagal memuat protokol koordinasi", error);
+            } finally {
+                setIsLoadTemplates(false);
+            }
+        };
+        loadTemplates();
+    }, []);
+
+    // --- 2. LOAD AVAILABLE USERS ---
+    useEffect(() => {
+        const loadUsers = async () => {
+            try {
+                const users = await userService.getUsers();
+                setAvailableUsers(users.map(u => ({ label: u.name, value: u.id })));
+            } catch (error) {
+                console.error("Gagal memuat daftar user", error);
+            }
+        };
+        loadUsers();
+    }, []);
+
+    // --- 3. AUTO-INITIALIZE ASSIGNMENTS ---
+    useEffect(() => {
+        if (selectedWorkflow) {
+            const initial: Record<string, any> = {};
+            selectedWorkflow.levels.forEach(lvl => {
+                if (lvl.userId && lvl.userId !== 'ANY') {
+                    initial[lvl.id] = { userId: lvl.userId, roleName: lvl.roleName, isFinal: lvl.isFinal };
+                }
+            });
+            setParafAssignments(initial);
+        }
+    }, [selectedWorkflow]);
+
+    const handleParafAssignmentChange = (levelId: string, roleName: string, isFinal: boolean, userId: string) => {
+        setParafAssignments(prev => ({
+            ...prev,
+            [levelId]: { userId, roleName, isFinal }
+        }));
+    };
+
     // --- 4. LOGIC: FETCH DATA BY ID (VIA SERVICE) ---
     useEffect(() => {
-        if (suratId) {
-            setIsLoadingData(true);
-
-            // Panggil Service
-            const data = pembuatanService.getDraftById(suratId);
-
-            if (data) {
-                setNomorSurat(data.nomorSurat);
-                setPerihal(data.perihal);
-                setTanggal(data.tanggal);
-                setPenandatangan(data.penandatangan);
-                setTemplate(data.kategori);
-                setVisualisasi(data.visualisasi);
-                setCurrentStatus(data.status);
-
-                // Set URL PDF dari server agar tampil di preview
-                setServerPdfUrl(data.fileUrl || null);
-
-                toast.success("Data Draf Dimuat", { description: `ID: ${suratId}` });
-            } else {
-                toast.error("Draf tidak ditemukan");
-                router.push("/surat/pembuatan/daftar"); // Redirect jika tidak ketemu
+        const loadData = async () => {
+            if (suratId) {
+                setIsLoadingData(true);
+                try {
+                    const data = await pembuatanService.getDraftById(suratId);
+                    if (data) {
+                        setNomorSurat(data.nomorSurat);
+                        setPerihal(data.perihal);
+                        setTanggal(data.tanggal);
+                        setPenandatangan(data.penandatangan);
+                        setTemplate(data.kategori);
+                        setVisualisasi(data.visualisasi);
+                        setCurrentStatus(data.status);
+                        setServerPdfUrl(data.fileUrl || null);
+                        toast.success("Data Draf Dimuat", { description: `ID: ${suratId}` });
+                    } else {
+                        toast.error("Draf tidak ditemukan");
+                        router.push("/mail/pembuatan/daftar");
+                    }
+                } catch (error) {
+                    toast.error("Gagal memuat data");
+                } finally {
+                    setIsLoadingData(false);
+                }
             }
-            setIsLoadingData(false);
-        }
+        };
+        loadData();
     }, [suratId, router]);
 
     // --- 5. LOGIC: PDF PREVIEW URL (HYBRID) ---
     const previewUrl = useMemo(() => {
         const localPdf = attachedFiles.find(f => f.type === "application/pdf");
         if (localPdf) return URL.createObjectURL(localPdf);
-        return serverPdfUrl; // Fallback ke file server saat edit
+        return serverPdfUrl;
     }, [attachedFiles, serverPdfUrl]);
 
     // Cleanup URL lokal
@@ -98,51 +168,86 @@ export default function SuratEditorPage() {
     // --- HANDLER: RESET / CANCEL EDIT ---
     const handleResetFile = () => {
         setAttachedFiles([]);
-        setServerPdfUrl(null); // Hapus juga referensi server url
+        setServerPdfUrl(null);
     };
 
-    const handleSave = () => {
+    const handleSave = async () => {
         if (!isFormComplete) {
             setShowErrors(true);
             toast.error("Data Belum Lengkap");
             return;
         }
 
-        // Simpan ke Service
-        const savedId = pembuatanService.saveDraft({
-            id: suratId || undefined, // Jika undefined, service akan create baru
-            nomorSurat,
-            perihal,
-            kategori: template,
-            tanggal,
-            penandatangan,
-            visualisasi,
-            // Jika ada file lokal baru, gunakan URL object sementara (Di real app, ini upload ke API dan dapat URL server)
-            fileUrl: attachedFiles.length > 0 ? URL.createObjectURL(attachedFiles[0]) : serverPdfUrl
-        });
+        try {
+            setIsLoadingData(true);
 
-        if (suratId) {
-            toast.success("Perubahan Disimpan", { description: `Draf ${savedId} diperbarui.` });
-        } else {
-            toast.success("Draf Baru Dibuat", { description: `ID: ${savedId}` });
-            // Redirect ke mode edit dengan ID baru agar bisa lanjut ajukan
-            router.replace(`/surat/pembuatan/editor?id=${savedId}`);
+            // LOGIC BARU: Jika ini draf baru atau penandatangan berubah, 
+            // kita generate workflow dari template yang dipilih.
+            let generatedWorkflow = undefined;
+            const selectedWfTemplate = workflowTemplates.find(t => t.id === penandatangan);
+            if (selectedWfTemplate) {
+                generatedWorkflow = mapTemplateToSteps(selectedWfTemplate);
+
+                // Update workflow dengan assignment manual jika ada
+                generatedWorkflow = generatedWorkflow.map(step => {
+                    // Cari matching level di template untuk mendapatkan ID aslinya
+                    const level = selectedWfTemplate.levels.find(l => l.urutan === step.id);
+                    if (level && parafAssignments[level.id]) {
+                        const assignment = parafAssignments[level.id];
+                        // Cari nama user dari availableUsers
+                        const user = availableUsers.find(u => u.value === assignment.userId);
+                        return {
+                            ...step,
+                            id_user: assignment.userId,
+                            name: user ? user.label : step.name
+                        };
+                    }
+                    return step;
+                });
+            }
+
+            const savedId = await pembuatanService.saveDraft({
+                id: suratId || undefined,
+                nomorSurat,
+                perihal,
+                kategori: template,
+                tanggal,
+                penandatangan,
+                visualisasi,
+                fileUrl: attachedFiles.length > 0 ? URL.createObjectURL(attachedFiles[0]) : serverPdfUrl,
+                // Sertakan workflow baru jika kita berhasil memetakan dari template
+                ...(generatedWorkflow && { workflow: generatedWorkflow })
+            });
+
+            if (suratId) {
+                toast.success("Perubahan Disimpan", { description: `Draf ${savedId} diperbarui.` });
+            } else {
+                toast.success("Draf Baru Dibuat", { description: `ID: ${savedId}` });
+                router.replace(`/mail/pembuatan/editor?id=${savedId}`);
+            }
+        } catch (error) {
+            toast.error("Gagal menyimpan draf");
+        } finally {
+            setIsLoadingData(false);
         }
     };
 
-    const handleSubmitVerification = () => {
+    const handleSubmitVerification = async () => {
         if (!suratId) {
             toast.error("Simpan draf terlebih dahulu sebelum mengajukan!");
             return;
         }
 
-        // Panggil Service untuk Submit
-        pembuatanService.submitVerification(suratId);
-
-        toast.success("Dokumen Diajukan", { description: "Telah dikirim ke atasan untuk verifikasi." });
-
-        // Redirect balik ke daftar
-        setTimeout(() => router.push("/surat/pembuatan/daftar"), 1000);
+        try {
+            setIsLoadingData(true);
+            await pembuatanService.submitVerification(suratId);
+            toast.success("Dokumen Diajukan", { description: "Telah dikirim ke atasan untuk verifikasi." });
+            setTimeout(() => router.push("/mail/pembuatan/daftar"), 1000);
+        } catch (error) {
+            toast.error("Gagal mengajukan verifikasi");
+        } finally {
+            setIsLoadingData(false);
+        }
     };
 
     return (
@@ -270,15 +375,78 @@ export default function SuratEditorPage() {
                                     />
                                 </div>
                                 <div className="space-y-2">
-                                    <Typography variant="caption" className="ml-1 !font-black uppercase tracking-tighter text-[10px]">Penandatangan</Typography>
+                                    <Typography variant="caption" className="ml-1 !font-black uppercase tracking-tighter text-[10px]">
+                                        Protokol Koordinasi (Penandatangan)
+                                    </Typography>
                                     <Select
                                         searchable
-                                        options={[{ label: "Bupati Tubaba", value: "bupati" }, { label: "Sekretaris Daerah", value: "sekda" }]}
+                                        options={workflowTemplates.map(t => ({ label: t.name, value: t.id }))}
                                         value={penandatangan}
                                         onChange={(v) => { setPenandatangan(v as string); setShowErrors(false); }}
                                         className={showErrors && !penandatangan ? "ring-1 ring-danger-base/50" : ""}
+                                        placeholder={isLoadTemplates ? "Memuat protokol..." : "Pilih Protokol..."}
                                     />
+                                    {isLoadTemplates && <div className="mt-1 px-2 animate-pulse text-[9px] text-primary-base font-bold italic">Mensinkronkan master alur...</div>}
                                 </div>
+
+                                {/* --- USER ASSIGNMENT SECTION (ENHANCED LAYOUT) --- */}
+                                {selectedWorkflow && parafLevels.length > 0 && (
+                                    <div className="space-y-5 pt-4 pb-2 px-1 animate-in fade-in slide-in-from-top-2 duration-500 border-t border-border-main/5 mt-2">
+                                        <div className="flex items-center justify-between">
+                                            <Typography variant="overline" color="primary" className="flex items-center gap-2 !font-black tracking-[0.15em] text-[9px] uppercase italic">
+                                                <RotateCcw size={12} className="animate-spin-slow" /> Alur Paraf & Koordinasi
+                                            </Typography>
+                                            <Badge variant="neumorph" className="bg-primary-base/5 text-primary-base !text-[8px] px-2 py-0.5 border-none font-black italic">
+                                                {selectedWorkflow.name}
+                                            </Badge>
+                                        </div>
+
+                                        <div className="relative space-y-6 ml-1">
+                                            {/* Vertical Timeline Line */}
+                                            <div className="absolute left-[13px] top-6 bottom-6 w-[1px] bg-gradient-to-b from-primary-base/40 via-border-main/20 to-transparent border-l border-dashed border-primary-base/20" />
+
+                                            {parafLevels.map((level, idx) => {
+                                                if (level.type === 'draft') return null;
+                                                
+                                                const isTTE = level.type === 'tte';
+                                                
+                                                return (
+                                                    <div key={level.id} className="relative pl-9 group transition-all duration-300">
+                                                        {/* Step Bubble */}
+                                                        <div className={`absolute left-0 top-1 w-7 h-7 rounded-full flex items-center justify-center z-10 shadow-sm transition-all duration-500 group-hover:scale-110 ${isTTE ? 'bg-primary-base text-white ring-4 ring-primary-base/10' : 'bg-surface border border-border-main/10 text-text-muted'}`}>
+                                                            {isTTE ? <Zap size={14} className="fill-white" /> : <Typography variant="caption" className="font-black text-[10px]">{idx}</Typography>}
+                                                        </div>
+
+                                                        <div className="space-y-2.5">
+                                                            <div className="flex items-center gap-2">
+                                                                <Typography variant="caption" className="!font-black uppercase tracking-tighter text-[10px] flex items-center gap-1.5 leading-none opacity-80 group-hover:opacity-100 transition-opacity">
+                                                                    {level.roleName}
+                                                                </Typography>
+                                                                {level.isFinal && <Badge variant="neumorph" className="!text-[7px] bg-success-base/5 text-success-base !border-success-base/20 px-1.5 py-0 h-3.5 italic">Final Signer</Badge>}
+                                                            </div>
+                                                            <div className="relative group/select">
+                                                                <Select
+                                                                    searchable
+                                                                    options={availableUsers}
+                                                                    value={parafAssignments[level.id]?.userId || ''}
+                                                                    onChange={(v) => handleParafAssignmentChange(level.id, level.roleName, level.isFinal, v as string)}
+                                                                    placeholder={`Pilih Pejabat ${level.roleName}...`}
+                                                                    className="shadow-sm hover:shadow-md transition-shadow"
+                                                                />
+                                                                {/* Optional Indicator if Role is missing */}
+                                                                {!parafAssignments[level.id]?.userId && (
+                                                                    <div className="absolute -left-[45px] top-1/2 -translate-y-1/2 text-danger-base animate-pulse">
+                                                                        <Info size={14} />
+                                                                    </div>
+                                                                )}
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                );
+                                            })}
+                                        </div>
+                                    </div>
+                                )}
                             </div>
 
                             {/* Visualisasi */}

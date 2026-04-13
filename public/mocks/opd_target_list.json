@@ -1,0 +1,10 @@
+[
+  { "id": "OPD-001", "nama": "Dinas Kominfo", "kategori": "Dinas" },
+  { "id": "OPD-002", "nama": "Sekretariat Daerah", "kategori": "Bagian" },
+  { "id": "OPD-003", "nama": "Badan Kepegawaian Daerah", "kategori": "Badan" },
+  { "id": "OPD-004", "nama": "Dinas Kesehatan", "kategori": "Dinas" },
+  { "id": "OPD-005", "nama": "Dinas Perhubungan", "kategori": "Dinas" },
+  { "id": "OPD-006", "nama": "Kecamatan Tulang Bawang Tengah", "kategori": "Kecamatan" },
+  { "id": "OPD-007", "nama": "Bagian Umum Setda", "kategori": "Bagian" },
+  { "id": "OPD-008", "nama": "Bagian Organisasi Setda", "kategori": "Bagian" }
+]

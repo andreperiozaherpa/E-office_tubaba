@@ -1,0 +1,73 @@
+[
+  {
+    "id": "OPD-001",
+    "label": "Dinas Komunikasi dan Informatika",
+    "type": "opd",
+    "children": [
+      { "id": "JAB-001", "label": "Kepala Dinas", "type": "jabatan" },
+      { "id": "JAB-002", "label": "Sekretaris Dinas", "type": "jabatan" },
+      {
+        "id": "BID-001",
+        "label": "Bidang E-Government",
+        "type": "bidang",
+        "children": [
+          { "id": "JAB-003", "label": "Kabid E-Gov", "type": "jabatan" },
+          { "id": "JAB-004", "label": "JF Analis Sistem", "type": "jabatan" }
+        ]
+      },
+      {
+        "id": "BID-002",
+        "label": "Bidang Infrastruktur",
+        "type": "bidang",
+        "children": [
+          { "id": "JAB-005", "label": "Kabid Infrastruktur", "type": "jabatan" },
+          { "id": "JAB-006", "label": "JF Pranata Komputer", "type": "jabatan" }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "OPD-002",
+    "label": "Sekretariat Daerah",
+    "type": "opd",
+    "children": [
+      { "id": "JAB-010", "label": "Sekretaris Daerah", "type": "jabatan" },
+      {
+        "id": "BID-010",
+        "label": "Bagian Hukum",
+        "type": "bidang",
+        "children": [
+          { "id": "JAB-011", "label": "Kabag Hukum", "type": "jabatan" },
+          { "id": "JAB-012", "label": "JF Perancang Peraturan", "type": "jabatan" }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "OPD-003",
+    "label": "Badan Kepegawaian Daerah",
+    "type": "opd",
+    "children": [
+      { "id": "JAB-020", "label": "Kepala Badan", "type": "jabatan" },
+      { "id": "JAB-021", "label": "Sekretaris Badan", "type": "jabatan" }
+    ]
+  },
+  {
+    "id": "OPD-004",
+    "label": "Dinas Kesehatan",
+    "type": "opd",
+    "children": [
+      { "id": "JAB-030", "label": "Kepala Dinas", "type": "jabatan" },
+      { "id": "JAB-031", "label": "Sekretaris Dinas", "type": "jabatan" }
+    ]
+  },
+  {
+    "id": "OPD-005",
+    "label": "Dinas Perhubungan",
+    "type": "opd",
+    "children": [
+      { "id": "JAB-040", "label": "Kepala Dinas", "type": "jabatan" },
+      { "id": "JAB-041", "label": "Sekretaris Dinas", "type": "jabatan" }
+    ]
+  }
+]

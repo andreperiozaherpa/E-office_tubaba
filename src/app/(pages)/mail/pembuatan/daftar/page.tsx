@@ -9,12 +9,13 @@ import {
 import { useRouter } from "next/navigation";
 import {
     Button, Card, Badge, Select, SearchInput, Progress,
-    Table, TableRow, TableCell, TablePagination,
+    Table, TableRow, TableCell, TablePagination, Loading,
 } from "@/components/ui/Index";
 import { toast } from "sonner";
 
 // --- IMPORT SERVICE ---
-import { pembuatanService, DraftSurat } from "@/services/mailPembuatanService";
+import { pembuatanService } from "@/services/mailPembuatanService";
+import { DraftSurat } from "@/types/mail";
 
 export default function PembuatanSuratListPage() {
     const router = useRouter();
@@ -22,6 +23,7 @@ export default function PembuatanSuratListPage() {
     // --- STATE DATA (Dari Service) ---
     // Menggunakan tipe DraftSurat dari service
     const [drafts, setDrafts] = useState<DraftSurat[]>([]);
+    const [loading, setLoading] = useState(true);
 
     // --- STATE UI ---
     const [searchQuery, setSearchQuery] = useState("");
@@ -30,15 +32,26 @@ export default function PembuatanSuratListPage() {
     const [itemsPerPage, setItemsPerPage] = useState(5);
 
     // --- 1. LOAD DATA ON MOUNT ---
+    const loadDrafts = async () => {
+        try {
+            setLoading(true);
+            const data = await pembuatanService.getAllDrafts();
+            setDrafts(data);
+        } catch (error) {
+            toast.error("Gagal memuat data draf surat");
+        } finally {
+            setLoading(false);
+        }
+    };
+
     useEffect(() => {
-        // Ambil data dari service saat komponen dimuat
-        setDrafts(pembuatanService.getAllDrafts());
+        loadDrafts();
     }, []);
 
     // --- LOGIKA NAVIGASI ---
 
     const handleCreateNew = () => {
-        router.push("/surat/pembuatan/editor");
+        router.push("/mail/pembuatan/editor");
     };
 
     const handleEdit = (id: string, status: string) => {
@@ -46,20 +59,23 @@ export default function PembuatanSuratListPage() {
         // Jika status "draft" atau "revision", user perlu mengedit konten -> Ke Editor
         // Jika status "current" (sedang paraf) atau "waiting" (TTE), user memantau -> Ke Koordinasi
         if (["revision", "draft"].includes(status)) {
-            router.push(`/surat/pembuatan/editor?id=${id}`);
+            router.push(`/mail/pembuatan/editor?id=${id}`);
         } else {
-            router.push(`/surat/pembuatan/koordinasi?id=${id}`);
+            router.push(`/mail/pembuatan/koordinasi?id=${id}`);
         }
     };
 
-    const handleDelete = (id: string) => {
+    const handleDelete = async (id: string) => {
         if (confirm(`Apakah Anda yakin ingin menghapus draf ${id}?`)) {
-            // 1. Panggil Service Hapus
-            pembuatanService.deleteDraft(id);
-            // 2. Refresh State UI dengan data terbaru
-            setDrafts(pembuatanService.getAllDrafts());
-
-            toast.error(`Draf ${id} berhasil dihapus`);
+            try {
+                // 1. Panggil Service Hapus
+                await pembuatanService.deleteDraft(id);
+                // 2. Refresh State UI
+                await loadDrafts();
+                toast.error(`Draf ${id} berhasil dihapus`);
+            } catch (error) {
+                toast.error("Gagal menghapus draf");
+            }
         }
     };
 
@@ -97,6 +113,8 @@ export default function PembuatanSuratListPage() {
                 return { color: "primary" as const, icon: FileEdit, label: "Draft" };
         }
     };
+
+    if (loading) return <div className="flex justify-center p-20"><Loading /></div>;
 
     return (
         <div className="space-y-8 pb-10">

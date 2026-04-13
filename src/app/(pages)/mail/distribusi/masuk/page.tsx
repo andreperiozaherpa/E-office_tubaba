@@ -8,19 +8,18 @@ import {
 } from "lucide-react";
 import {
     Button, Card, Badge, Modal,
-    Table, TableRow, TableCell, FileUploader, Select
+    Table, TableRow, TableCell, FileUploader, Select, Loading
 } from "@/components/ui/Index";
 import { toast } from "sonner";
 
 // --- IMPORT SERVICE ---
-import {
-    distribusiService,
-    IncomingLetter
-} from "@/services/mailDistribusiService";
+import { distribusiService } from "@/services/mailDistribusiService";
+import { IncomingLetter } from "@/types/mail";
 
 export default function RegistrasiMasukPage() {
     // --- STATE DATA (Dari Service) ---
     const [letters, setLetters] = useState<IncomingLetter[]>([]);
+    const [loading, setLoading] = useState(true);
 
     // --- STATE UI ---
     const [searchQuery, setSearchQuery] = useState("");
@@ -39,8 +38,20 @@ export default function RegistrasiMasukPage() {
     const [uploadedFile, setUploadedFile] = useState<File | null>(null);
 
     // --- 1. LOAD DATA ON MOUNT ---
+    const loadLetters = async () => {
+        try {
+            setLoading(true);
+            const data = await distribusiService.getIncomingLetters();
+            setLetters(data);
+        } catch (error) {
+            toast.error("Gagal memuat data surat masuk");
+        } finally {
+            setLoading(false);
+        }
+    };
+
     useEffect(() => {
-        setLetters(distribusiService.getIncomingLetters());
+        loadLetters();
     }, []);
 
     // --- HANDLERS ---
@@ -58,38 +69,52 @@ export default function RegistrasiMasukPage() {
         setModalMode("register");
     };
 
-    const handleSubmitRegister = () => {
+    const handleSubmitRegister = async () => {
         // Validasi
         if (!formReg.noSurat || !formReg.pengirim) return toast.error("Data wajib belum diisi");
         if (!uploadedFile) return toast.error("File surat belum diunggah");
 
-        // 1. Panggil Service untuk Simpan
-        distribusiService.registerLetter({
-            noSuratAsli: formReg.noSurat,
-            pengirim: formReg.pengirim,
-            perihal: formReg.perihal,
-            tglTerima: new Date().toISOString().split('T')[0],
-            tglSurat: formReg.tglSurat || new Date().toISOString().split('T')[0],
-            sifat: formReg.sifat as any,
-            fileUrl: URL.createObjectURL(uploadedFile),
-            tujuanSurat: formReg.tujuan
-        });
+        try {
+            setLoading(true);
+            // 1. Panggil Service untuk Simpan
+            await distribusiService.registerLetter({
+                noSuratAsli: formReg.noSurat,
+                pengirim: formReg.pengirim,
+                perihal: formReg.perihal,
+                tglTerima: new Date().toISOString().split('T')[0],
+                tglSurat: formReg.tglSurat || new Date().toISOString().split('T')[0],
+                sifat: formReg.sifat as any,
+                fileUrl: URL.createObjectURL(uploadedFile),
+                tujuanSurat: formReg.tujuan
+            });
 
-        // 2. Refresh State Lokal
-        setLetters(distribusiService.getIncomingLetters());
+            // 2. Refresh State Lokal
+            await loadLetters();
 
-        toast.success("Surat Berhasil Diregistrasi ke Agenda");
-        setModalMode("none");
+            toast.success("Surat Berhasil Diregistrasi ke Agenda");
+            setModalMode("none");
+        } catch (error) {
+            toast.error("Gagal meregistrasi surat");
+        } finally {
+            setLoading(false);
+        }
     };
 
-    const handleDelete = (id: string) => {
-        // 1. Panggil Service Hapus
-        distribusiService.deleteIncomingLetter(id);
+    const handleDelete = async (id: string) => {
+        try {
+            setLoading(true);
+            // 1. Panggil Service Hapus
+            await distribusiService.deleteIncomingLetter(id);
 
-        // 2. Refresh State Lokal
-        setLetters(distribusiService.getIncomingLetters());
+            // 2. Refresh State Lokal
+            await loadLetters();
 
-        toast.success("Surat dihapus dari agenda");
+            toast.success("Surat dihapus dari agenda");
+        } catch (error) {
+            toast.error("Gagal menghapus surat");
+        } finally {
+            setLoading(false);
+        }
     };
 
     // --- HELPER ---
@@ -100,6 +125,8 @@ export default function RegistrasiMasukPage() {
             default: return <Badge variant="soft" color="info">Biasa</Badge>;
         }
     };
+
+    if (loading) return <div className="flex justify-center p-20"><Loading /></div>;
 
     return (
         <div className="space-y-8 pb-10">

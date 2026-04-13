@@ -1,0 +1,6 @@
+[
+    { "id": "CAT-1", "name": "Dinas Daerah", "description": "Unsur pelaksana urusan pemerintahan yang menjadi kewenangan Daerah." },
+    { "id": "CAT-2", "name": "Badan Daerah", "description": "Unsur penunjang urusan pemerintahan yang menjadi kewenangan Daerah." },
+    { "id": "CAT-3", "name": "Sekretariat", "description": "Unsur staf yang membantu Kepala Daerah dalam penyusunan kebijakan dan koordinasi." },
+    { "id": "CAT-4", "name": "Kecamatan", "description": "Wilayah kerja Camat sebagai perangkat daerah kabupaten/kota." }
+]

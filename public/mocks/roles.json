@@ -1,0 +1,34 @@
+[
+    { 
+        "id": "R-1", 
+        "name": "Super Admin", 
+        "code": "SA", 
+        "description": "Akses penuh ke seluruh modul sistem.", 
+        "status": "active",
+        "permissions": ["dash.view", "dash.stats", "master.org", "master.user", "master.pos", "master.rank", "master.role", "surat.create", "surat.read", "surat.verify", "surat.esign", "settings.view", "settings.manage"]
+    },
+    { 
+        "id": "R-2", 
+        "name": "Administrator OPD", 
+        "code": "ADM", 
+        "description": "Manajemen data internal di level OPD.", 
+        "status": "active",
+        "permissions": ["dash.view", "dash.stats", "master.org", "master.user", "master.pos", "master.rank", "surat.read"]
+    },
+    { 
+        "id": "R-3", 
+        "name": "Pimpinan", 
+        "code": "PIM", 
+        "description": "Akses untuk verifikasi dan tanda tangan elektronik.", 
+        "status": "active",
+        "permissions": ["dash.view", "surat.read", "surat.verify", "surat.esign"]
+    },
+    { 
+        "id": "R-4", 
+        "name": "Staf/Operator", 
+        "code": "OPR", 
+        "description": "Pembuatan dan draf naskah dinas.", 
+        "status": "active",
+        "permissions": ["dash.view", "surat.create", "surat.read"]
+    }
+]

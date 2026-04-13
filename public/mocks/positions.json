@@ -1,0 +1,114 @@
+[
+    {
+        "id": "P-1",
+        "name": "Bupati",
+        "type": "struktural",
+        "level": "Kepala Daerah",
+        "sub_level": "-",
+        "status": "active"
+    },
+    {
+        "id": "P-2",
+        "name": "Sekretaris Daerah",
+        "type": "struktural",
+        "level": "I",
+        "sub_level": "b",
+        "status": "active"
+    },
+    {
+        "id": "P-3",
+        "name": "Kepala Dinas",
+        "type": "struktural",
+        "level": "II",
+        "sub_level": "b",
+        "status": "active"
+    },
+    {
+        "id": "P-4",
+        "name": "Pranata Komputer Ahli Muda",
+        "type": "fungsional",
+        "level": "Ahli Muda",
+        "sub_level": "-",
+        "status": "active"
+    },
+    {
+        "id": "P-5",
+        "name": "Arsiparis",
+        "type": "fungsional",
+        "level": "Terampil",
+        "sub_level": "-",
+        "status": "active"
+    },
+    {
+        "id": "P-6",
+        "name": "Staf Teknis",
+        "type": "struktural",
+        "level": "IV",
+        "sub_level": "a",
+        "status": "active"
+    },
+    {
+        "id": "P-7",
+        "name": "Pranata Komputer",
+        "type": "struktural",
+        "level": "IV",
+        "sub_level": "a",
+        "status": "active"
+    },
+    {
+        "id": "P-8",
+        "name": "Kepala Bagian Umum",
+        "type": "struktural",
+        "level": "III",
+        "sub_level": "a",
+        "status": "active"
+    },
+    {
+        "id": "P-9",
+        "name": "Kepala Bagian Hukum",
+        "type": "struktural",
+        "level": "III",
+        "sub_level": "a",
+        "status": "active"
+    },
+    {
+        "id": "P-10",
+        "name": "Asisten Bidang Pemerintahan",
+        "type": "struktural",
+        "level": "II",
+        "sub_level": "a",
+        "status": "active"
+    },
+    {
+        "id": "P-11",
+        "name": "Kasi Pengembangan SDM",
+        "type": "struktural",
+        "level": "IV",
+        "sub_level": "a",
+        "status": "active"
+    },
+    {
+        "id": "P-12",
+        "name": "Kepala Bidang Mutasi & Pengembangan",
+        "type": "struktural",
+        "level": "III",
+        "sub_level": "a",
+        "status": "active"
+    },
+    {
+        "id": "P-13",
+        "name": "Kepala Dinas BKD",
+        "type": "struktural",
+        "level": "II",
+        "sub_level": "b",
+        "status": "active"
+    },
+    {
+        "id": "P-14",
+        "name": "Bupati Tubaba",
+        "type": "struktural",
+        "level": "Kepala Daerah",
+        "sub_level": "-",
+        "status": "active"
+    }
+]

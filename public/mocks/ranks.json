@@ -1,0 +1,44 @@
+[
+    {
+        "id": "RK-1",
+        "name": "Pembina Utama",
+        "golongan": "IV",
+        "ruang": "e",
+        "description": "Pangkat tertinggi untuk ASN."
+    },
+    {
+        "id": "RK-2",
+        "name": "Pembina Utama Madya",
+        "golongan": "IV",
+        "ruang": "d",
+        "description": "Lapis kedua eselon I."
+    },
+    {
+        "id": "RK-3",
+        "name": "Penata Utama Muda",
+        "golongan": "IV",
+        "ruang": "c",
+        "description": "Pangkat awal golongan IV."
+    },
+    {
+        "id": "RK-4",
+        "name": "Penata Utama",
+        "golongan": "III",
+        "ruang": "d",
+        "description": "Pangkat tertinggi golongan III."
+    },
+    {
+        "id": "RK-5",
+        "name": "Penata Muda",
+        "golongan": "III",
+        "ruang": "a",
+        "description": "Pangkat awal untuk sarjana (S1)."
+    },
+    {
+        "id": "RK-6",
+        "name": "Pembina Utama Muda",
+        "golongan": "IV",
+        "ruang": "c",
+        "description": "-"
+    }
+]

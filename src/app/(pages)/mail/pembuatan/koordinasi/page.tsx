@@ -7,16 +7,14 @@ import {
     ArrowUpRight // <-- TAMBAHAN: Import Icon ini
 } from "lucide-react";
 import {
-    Button, Typography, Card, Badge, Avatar, Modal,
+    Button, Typography, Card, Badge, Avatar, Modal, Loading
 } from "@/components/ui/Index";
 import { useRouter, useSearchParams } from "next/navigation";
 import { motion } from "framer-motion";
 import { toast } from "sonner";
 import dynamic from 'next/dynamic';
-import {
-    pembuatanService,
-    WorkflowStep
-} from "@/services/mailPembuatanService";
+import { pembuatanService } from "@/services/mailPembuatanService";
+import { WorkflowStep } from "@/types/mail";
 
 // IMPORT PENTING: PDFDocument dari pdf-lib untuk memproses file
 import { PDFDocument } from "pdf-lib";
@@ -57,25 +55,33 @@ export default function KoordinasiTTEPage() {
         setShowNoteModal(true);
     };
 
-    // --- 1. LOAD DATA ON MOUNT (PENGGANTI DATA DUMMY HARDCODED) ---
+    // --- 1. LOAD DATA ON MOUNT ---
     useEffect(() => {
-        if (suratId) {
-            const draft = pembuatanService.getDraftById(suratId);
+        const loadData = async () => {
+            if (suratId) {
+                try {
+                    setIsLoading(true);
+                    const draft = await pembuatanService.getDraftById(suratId);
 
-            if (draft) {
-                setWorkflowData(draft.workflow || []);
-                setActivePdfUrl(draft.fileUrl);
+                    if (draft) {
+                        setWorkflowData(draft.workflow || []);
+                        setActivePdfUrl(draft.fileUrl);
 
-                // Cek apakah sudah Verified (Selesai TTE)
-                if (draft.status === 'verified') {
-                    setIsSigned(true);
+                        if (draft.status === 'verified') {
+                            setIsSigned(true);
+                        }
+                    } else {
+                        toast.error("Data surat tidak ditemukan");
+                        router.push("/mail/pembuatan/daftar");
+                    }
+                } catch (error) {
+                    toast.error("Gagal memuat data koordinasi");
+                } finally {
+                    setIsLoading(false);
                 }
-            } else {
-                toast.error("Data surat tidak ditemukan");
-                router.push("/surat/pembuatan/daftar");
             }
-            setIsLoading(false);
-        }
+        };
+        loadData();
     }, [suratId, router]);
 
     const currentActiveStep = workflowData.find(s => s.status === 'current' || s.status === 'revision');
@@ -84,12 +90,9 @@ export default function KoordinasiTTEPage() {
 
     // --- LOGIKA UTAMA PEMROSESAN PDF ---
     const handleProcessSigning = async () => {
-        // 1. Validasi Awal
-        if (!suratId) return;
-        if (!pdfEditorRef.current) return;
+        if (!suratId || !pdfEditorRef.current) return;
 
         const elements = pdfEditorRef.current.getElements();
-
         if (elements.length === 0) {
             toast.error("Tambahkan tanda tangan atau stempel terlebih dahulu!");
             return;
@@ -100,15 +103,12 @@ export default function KoordinasiTTEPage() {
         try {
             if (!activePdfUrl) throw new Error("File PDF tidak ditemukan");
 
-            // 2. Load PDF Original
             const existingPdfBytes = await fetch(activePdfUrl).then(res => res.arrayBuffer());
             const pdfDoc = await PDFDocument.load(existingPdfBytes);
             const pages = pdfDoc.getPages();
 
-            // 3. Proses Burning Image (Logika Koordinat Anda)
             for (const el of elements) {
                 if (!el.image) continue;
-
                 const imgBytes = await fetch(el.image).then(res => res.arrayBuffer());
 
                 let image;
@@ -118,44 +118,35 @@ export default function KoordinasiTTEPage() {
                     try {
                         image = await pdfDoc.embedJpg(imgBytes);
                     } catch (err) {
-                        console.error("Gagal embed gambar:", el.image);
                         continue;
                     }
                 }
 
-                // --- Logika Kalkulasi Halaman & Posisi (Sesuai Kode Anda) ---
                 let accumulatedHeight = 0;
                 let targetPage = null;
                 let pdfPageHeight = 0;
                 let pageRatio = 1;
 
-                // Cari halaman mana elemen ini berada
                 for (let i = 0; i < pages.length; i++) {
                     const page = pages[i];
                     const { width, height } = page.getSize();
-
-                    // Asumsi lebar canvas editor Anda 800px (sesuai kode Anda)
                     const ratio = width / 800;
                     const visualHeight = height / ratio;
 
                     if (el.y >= accumulatedHeight && el.y < (accumulatedHeight + visualHeight)) {
                         targetPage = page;
                         pdfPageHeight = height;
-                        pageRatio = ratio; // Simpan rasio untuk skala koordinat
+                        pageRatio = ratio;
                         break;
                     }
                     accumulatedHeight += visualHeight;
                 }
 
-                // Gambar di halaman yang ditemukan
                 if (targetPage && image) {
-                    // Konversi koordinat Canvas ke PDF Point
                     const relativeY = el.y - accumulatedHeight;
-
                     const drawW = el.width * pageRatio;
                     const drawH = el.height * pageRatio;
                     const drawX = el.x * pageRatio;
-                    // PDF Y-axis mulai dari bawah, Canvas dari atas
                     const drawY = pdfPageHeight - (relativeY * pageRatio) - drawH;
 
                     targetPage.drawImage(image, {
@@ -167,46 +158,28 @@ export default function KoordinasiTTEPage() {
                 }
             }
 
-            // 4. Simpan PDF Baru
             const pdfBytes = await pdfDoc.save();
             const signedBlob = new Blob([pdfBytes as any], { type: "application/pdf" });
             const signedFileUrl = URL.createObjectURL(signedBlob);
 
-            // ============================================================
-            // PERUBAHAN UTAMA: INTEGRASI DENGAN SERVICE
-            // ============================================================
-
             if (isFinalTTE) {
-                // A. Jika ini TTE Final (Bupati/Sekda)
-                // Panggil service untuk simpan file final & update status jadi 'verified'
-                pembuatanService.signDocument(suratId, signedFileUrl);
-
+                await pembuatanService.signDocument(suratId, signedFileUrl);
                 setIsSigned(true);
                 toast.success("Dokumen Sah & Terverifikasi TTE!", { id: loadingId });
             } else {
-                // B. Jika ini Paraf Koordinasi (Staf/Kadis)
-                // Panggil service untuk update workflow step jadi 'completed'
-                pembuatanService.reviewDraft(suratId, "approve");
-
+                await pembuatanService.reviewDraft(suratId, "approve");
                 toast.success("Paraf Koordinasi Berhasil!", { id: loadingId });
             }
 
-            // 5. Refresh Data UI dari Service (Agar Timeline Terupdate)
-            const updatedDraft = pembuatanService.getDraftById(suratId);
+            const updatedDraft = await pembuatanService.getDraftById(suratId);
             if (updatedDraft) {
                 setWorkflowData(updatedDraft.workflow || []);
-                // Update file URL ke versi yang baru ditandatangani
                 setActivePdfUrl(updatedDraft.fileUrl || signedFileUrl);
-
-                // Pastikan tombol berubah jika status sudah verified
                 if (updatedDraft.status === 'verified') setIsSigned(true);
             }
 
-            // 6. Reset Editor Canvas
             pdfEditorRef.current.reset();
-
         } catch (error) {
-            console.error("Signing Error:", error);
             toast.error("Gagal memproses dokumen", { id: loadingId });
         }
     };
@@ -219,25 +192,27 @@ export default function KoordinasiTTEPage() {
         };
     }, [activePdfUrl]);
 
-    const handleSendRevision = () => {
+    const handleSendRevision = async () => {
         if (!suratId || !revisionReason) {
             toast.error("Alasan revisi wajib diisi!");
             return;
         }
 
-        // PANGGIL SERVICE
-        pembuatanService.reviewDraft(suratId, "revise", {
-            title: "Instruksi Perbaikan",
-            points: [revisionReason]
-        });
+        try {
+            await pembuatanService.reviewDraft(suratId, "revise", {
+                title: "Instruksi Perbaikan",
+                points: [revisionReason]
+            });
 
-        toast.success("Instruksi revisi berhasil dikirim");
-        setShowRevisionForm(false);
-        setRevisionReason("");
+            toast.success("Instruksi revisi berhasil dikirim");
+            setShowRevisionForm(false);
+            setRevisionReason("");
 
-        // Refresh Data
-        const updatedDraft = pembuatanService.getDraftById(suratId);
-        if (updatedDraft) setWorkflowData(updatedDraft.workflow || []);
+            const updatedDraft = await pembuatanService.getDraftById(suratId);
+            if (updatedDraft) setWorkflowData(updatedDraft.workflow || []);
+        } catch (error) {
+            toast.error("Gagal mengirim revisi");
+        }
     };
 
     if (isLoading) return <div className="p-10 text-center text-text-muted">Memuat Dokumen...</div>;
