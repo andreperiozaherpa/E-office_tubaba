@@ -1,0 +1,37 @@
+services:
+  backend-db:
+    image: mysql:8.0
+    container_name: eoffice_mysql
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD:-kominfotubaba2023}
+      MYSQL_DATABASE: ${DB_NAME:-e_office}
+      MYSQL_USER: user_app
+      MYSQL_PASSWORD: user_password
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+
+  backend-app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: eoffice_backend
+    restart: always
+    ports:
+      - "8080:8080"
+    environment:
+      - DB_HOST=backend-db
+      - DB_PORT=3306
+      - DB_USER=root
+      - DB_PASSWORD=${DB_PASSWORD:-kominfotubaba2023}
+      - DB_NAME=${DB_NAME:-e_office}
+      - APP_ENV=production
+      - JWT_SECRET=${JWT_SECRET:-YOUR_SUPER_SECRET_JWT_KEY}
+    depends_on:
+      - backend-db
+
+volumes:
+  mysql_data:

@@ -1,0 +1,19 @@
+meta {
+  name: Delete Rank
+  type: http
+  seq: 5
+}
+
+delete {
+  url: {{baseUrl}}/ranks/:id
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+params:path {
+  id: rank-uuid
+}

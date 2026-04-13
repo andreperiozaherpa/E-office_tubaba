@@ -1,0 +1,25 @@
+meta {
+  name: Update OPD
+  type: http
+  seq: 4
+}
+
+put {
+  url: {{baseUrl}}/opd/:id
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+params:path {
+  id: opd-uuid
+}
+
+body:json {
+  {
+    "nama": "Dinas Pendidikan Update"
+  }
+}

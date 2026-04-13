@@ -1,0 +1,19 @@
+meta {
+  name: Delete UPTD
+  type: http
+  seq: 5
+}
+
+delete {
+  url: {{baseUrl}}/uptd/:id
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+params:path {
+  id: uptd-uuid
+}

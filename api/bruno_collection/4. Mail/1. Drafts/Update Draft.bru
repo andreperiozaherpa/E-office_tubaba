@@ -1,0 +1,25 @@
+meta {
+  name: Update Draft
+  type: http
+  seq: 3
+}
+
+put {
+  url: {{baseUrl}}/mail/drafts/:id
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+params:path {
+  id: draft-uuid
+}
+
+body:json {
+  {
+    "perihal": "Permohonan Izin Kegiatan (Update)"
+  }
+}

@@ -1,0 +1,26 @@
+meta {
+  name: Create Draft
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/mail/drafts
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "nomor_surat": "001/DRAFT/2026",
+    "perihal": "Permohonan Izin Kegiatan",
+    "kategori": "DINAS",
+    "tanggal": "2026-04-11",
+    "penandatangan": "tmpl-bupati",
+    "visualisasi": true
+  }
+}

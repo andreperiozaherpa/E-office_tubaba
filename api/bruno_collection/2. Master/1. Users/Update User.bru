@@ -1,0 +1,27 @@
+meta {
+  name: Update User
+  type: http
+  seq: 3
+}
+
+put {
+  url: {{baseUrl}}/users/:id
+  body: json
+  auth: bearer
+}
+
+params:path {
+  id: 1d594dd1-a3f9-42e6-b620-9c50640fdee9
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "name": "Staf Updated",
+    "email": "updated@example.com",
+    "status": "active"
+  }
+}

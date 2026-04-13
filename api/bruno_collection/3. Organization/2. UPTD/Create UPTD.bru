@@ -1,0 +1,24 @@
+meta {
+  name: Create UPTD
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/uptd
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "nama": "SD Negeri 1",
+    "kode": "SDN1",
+    "opd_id": "opd-uuid",
+    "alamat": "Jl. Pendidikan No. 1"
+  }
+}

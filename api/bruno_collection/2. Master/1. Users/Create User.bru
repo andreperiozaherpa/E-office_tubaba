@@ -1,0 +1,35 @@
+meta {
+  name: Create User
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/users
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "username": "staf_baru",
+    "name": "Staf Baru",
+    "nip": "1234567890",
+    "email": "staf@example.com",
+    "password": "password123",
+    "role_id": "role-staff-id",
+    "jabatan_id": "position-id",
+    "pangkat_id": "rank-id",
+    "opd_id": "opd-id",
+    "uptd_id": "uptd-id",
+    "status": "active",
+    "profile_img": "profiles/unique-name.jpg",
+    "signature_img": "signatures/signature.png",
+    "url_profile_img": "http://localhost:8080/uploads/profiles/unique-name.jpg",
+    "url_signature": "http://localhost:8080/uploads/signatures/signature.png"
+  }
+}

@@ -1,0 +1,27 @@
+meta {
+  name: Review Draft
+  type: http
+  seq: 5
+}
+
+post {
+  url: {{baseUrl}}/mail/drafts/:id/review
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+params:path {
+  id: draft-uuid
+}
+
+body:json {
+  {
+    "action": "APPROVE",
+    "note": "Disetujui untuk lanjut ke tahap berikutnya",
+    "instruction_points": ["Cek kembali tata bahasa di paragraf terakhir"]
+  }
+}

@@ -1,0 +1,32 @@
+meta {
+  name: Login
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/auth/login
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "username": "199001012023011001", 
+    "password": "kominfotubaba2023"
+  }
+}
+
+script:post-response {
+  if (res.status === 200) {
+    const body = res.getBody();
+    if (body.data && body.data.access_token) {
+      bru.setVar("token", body.data.access_token);
+      bru.setEnvVar("token", body.data.access_token);
+    }
+    if (body.data && body.data.refresh_token) {
+      bru.setVar("refreshToken", body.data.refresh_token);
+      bru.setEnvVar("refreshToken", body.data.refresh_token);
+    }
+  }
+}

@@ -1,0 +1,15 @@
+meta {
+  name: List Org Categories
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/org-categories
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}

@@ -1,0 +1,27 @@
+meta {
+  name: Update Rank
+  type: http
+  seq: 4
+}
+
+put {
+  url: {{baseUrl}}/ranks/:id
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+params:path {
+  id: rank-uuid
+}
+
+body:json {
+  {
+    "name": "Juru Muda Update",
+    "golongan": "I",
+    "ruang": "a"
+  }
+}

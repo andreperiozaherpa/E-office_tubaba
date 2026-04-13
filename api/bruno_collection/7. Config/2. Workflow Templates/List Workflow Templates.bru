@@ -1,0 +1,15 @@
+meta {
+  name: List Workflow Templates
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/mail/workflow-templates
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}

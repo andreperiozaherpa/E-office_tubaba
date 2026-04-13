@@ -1,0 +1,25 @@
+meta {
+  name: Update Org Category
+  type: http
+  seq: 3
+}
+
+put {
+  url: {{baseUrl}}/org-categories/:id
+  body: json
+  auth: bearer
+}
+
+params:path {
+  id: cat-uuid
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "name": "Dinas Daerah Update"
+  }
+}

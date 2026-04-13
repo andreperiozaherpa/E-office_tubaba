@@ -1,0 +1,15 @@
+meta {
+  name: List Mail Categories
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/mail/categories
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}

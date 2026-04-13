@@ -1,0 +1,25 @@
+meta {
+  name: Update Position
+  type: http
+  seq: 4
+}
+
+put {
+  url: {{baseUrl}}/positions/:id
+  body: json
+  auth: bearer
+}
+
+params:path {
+  id: position-uuid
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "name": "Kepala Bagian Umum Update"
+  }
+}

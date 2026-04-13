@@ -1,0 +1,23 @@
+meta {
+  name: Create Rank
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/ranks
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "name": "Juru Muda",
+    "golongan": "I",
+    "ruang": "a"
+  }
+}

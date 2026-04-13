@@ -1,0 +1,23 @@
+meta {
+  name: Create Role
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/roles
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "name": "Operator",
+    "code": "OPERATOR",
+    "permissions": ["dash.view", "draft.view", "draft.create"]
+  }
+}

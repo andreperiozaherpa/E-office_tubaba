@@ -1,0 +1,25 @@
+meta {
+  name: Update Category
+  type: http
+  seq: 3
+}
+
+put {
+  url: {{baseUrl}}/mail/categories/:id
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+params:path {
+  id: cat-uuid
+}
+
+body:json {
+  {
+    "nama": "Surat Biasa Update"
+  }
+}

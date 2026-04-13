@@ -1,0 +1,28 @@
+meta {
+  name: Process Disposition
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/mail/incoming/:id/disposition
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+params:path {
+  id: letter-uuid
+}
+
+body:json {
+  {
+    "kepada": ["Kabid Informatika", "Kasi Infrastruktur"],
+    "instruksi": ["Segera siapkan bahan paparan", "Hadir mewakili"],
+    "catatan": "Harap ditindaklanjuti segera",
+    "tanggal": "2026-04-11"
+  }
+}

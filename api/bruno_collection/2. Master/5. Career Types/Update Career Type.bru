@@ -1,0 +1,22 @@
+meta {
+  name: Update Career Type
+  type: http
+  seq: 4
+}
+
+put {
+  url: {{baseUrl}}/career-types/{{careerTypeId}}
+  body: json
+  auth: bearer
+}
+
+body:json {
+  {
+    "name": "Fungsional Updated",
+    "description": "Jabatan fungsional yang diperbarui"
+  }
+}
+
+auth:bearer {
+  token: {{token}}
+}

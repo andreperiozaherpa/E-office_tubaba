@@ -1,0 +1,26 @@
+meta {
+  name: Update Role
+  type: http
+  seq: 4
+}
+
+put {
+  url: {{baseUrl}}/roles/:id
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+params:path {
+  id: role-uuid
+}
+
+body:json {
+  {
+    "name": "Operator Update",
+    "permissions": ["dash.view"]
+  }
+}

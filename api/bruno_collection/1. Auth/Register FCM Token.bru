@@ -1,0 +1,21 @@
+meta {
+  name: Register FCM Token
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/auth/fcm-token
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "token": "fcm_token_example_123"
+  }
+}

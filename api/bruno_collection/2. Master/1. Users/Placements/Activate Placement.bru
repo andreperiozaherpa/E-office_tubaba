@@ -1,0 +1,15 @@
+meta {
+  name: Activate Placement
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/users/{{userId}}/placements/{{placementId}}/activate
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}

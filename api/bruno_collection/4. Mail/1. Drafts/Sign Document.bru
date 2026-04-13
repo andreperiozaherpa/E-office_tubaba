@@ -1,0 +1,25 @@
+meta {
+  name: Sign Document (TTE)
+  type: http
+  seq: 6
+}
+
+post {
+  url: {{baseUrl}}/mail/drafts/:id/sign
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+params:path {
+  id: draft-uuid
+}
+
+body:json {
+  {
+    "signed_file_url": "https://storage.example.com/signed/surat-001.pdf"
+  }
+}

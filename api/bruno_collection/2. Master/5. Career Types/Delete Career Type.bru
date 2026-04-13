@@ -1,0 +1,15 @@
+meta {
+  name: Delete Career Type
+  type: http
+  seq: 5
+}
+
+delete {
+  url: {{baseUrl}}/career-types/{{careerTypeId}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}

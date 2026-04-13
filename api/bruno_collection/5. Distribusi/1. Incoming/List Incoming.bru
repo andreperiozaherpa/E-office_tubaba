@@ -1,0 +1,15 @@
+meta {
+  name: List Incoming
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/mail/incoming
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}

@@ -1,0 +1,15 @@
+meta {
+  name: List Positions
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/positions
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}

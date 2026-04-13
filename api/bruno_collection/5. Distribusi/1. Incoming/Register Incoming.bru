@@ -1,0 +1,26 @@
+meta {
+  name: Register Surat Masuk
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/mail/incoming
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "no_surat_asli": "B/123/ORG/2026",
+    "pengirim": "Sekretariat Daerah",
+    "perihal": "Undangan Rapat Koordinasi",
+    "tgl_surat": "2026-04-10",
+    "sifat": "Penting",
+    "tujuan_surat": "Kepala Dinas Kominfo"
+  }
+}

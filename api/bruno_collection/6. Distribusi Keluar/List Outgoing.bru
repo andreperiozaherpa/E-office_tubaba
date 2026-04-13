@@ -1,0 +1,15 @@
+meta {
+  name: List Outgoing Letters
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/mail/outgoing
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}

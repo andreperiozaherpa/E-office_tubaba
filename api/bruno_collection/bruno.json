@@ -1,0 +1,9 @@
+{
+  "version": "1",
+  "name": "E-Office Tubaba API",
+  "type": "collection",
+  "ignore": [
+    "node_modules",
+    ".git"
+  ]
+}

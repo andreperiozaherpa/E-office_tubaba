@@ -1,0 +1,19 @@
+meta {
+  name: Delete Incoming
+  type: http
+  seq: 4
+}
+
+delete {
+  url: {{baseUrl}}/mail/incoming/:id
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+params:path {
+  id: letter-uuid
+}

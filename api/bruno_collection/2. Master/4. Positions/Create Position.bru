@@ -1,0 +1,23 @@
+meta {
+  name: Create Position
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/positions
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "name": "Kepala Bagian Umum",
+    "type": "struktural",
+    "level": "Eselon III.a"
+  }
+}

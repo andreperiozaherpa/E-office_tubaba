@@ -1,0 +1,19 @@
+meta {
+  name: Delete Template
+  type: http
+  seq: 4
+}
+
+delete {
+  url: {{baseUrl}}/mail/workflow-templates/:id
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+params:path {
+  id: tmpl-uuid
+}

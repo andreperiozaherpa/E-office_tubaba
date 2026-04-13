@@ -1,0 +1,25 @@
+meta {
+  name: Distribute Letter
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/mail/outgoing/:id/distribute
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+params:path {
+  id: outgoing-uuid
+}
+
+body:json {
+  {
+    "target_opd_ids": ["opd-uuid-1", "opd-uuid-2"]
+  }
+}

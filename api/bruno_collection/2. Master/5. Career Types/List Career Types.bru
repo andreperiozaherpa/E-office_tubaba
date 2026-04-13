@@ -1,0 +1,15 @@
+meta {
+  name: List Career Types
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/career-types
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}

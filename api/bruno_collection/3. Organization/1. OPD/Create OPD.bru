@@ -1,0 +1,23 @@
+meta {
+  name: Create OPD
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/opd
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "nama": "Dinas Pendidikan",
+    "kode": "DISDIK",
+    "alamat": "Jl. Protokol No. 1"
+  }
+}

@@ -1,0 +1,25 @@
+meta {
+  name: Update UPTD
+  type: http
+  seq: 4
+}
+
+put {
+  url: {{baseUrl}}/uptd/:id
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+params:path {
+  id: uptd-uuid
+}
+
+body:json {
+  {
+    "nama": "SD Negeri 1 Update"
+  }
+}

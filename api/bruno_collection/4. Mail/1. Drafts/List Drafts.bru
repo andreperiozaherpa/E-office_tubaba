@@ -1,0 +1,15 @@
+meta {
+  name: List Drafts
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/mail/drafts
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}

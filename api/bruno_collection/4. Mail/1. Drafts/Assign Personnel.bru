@@ -1,0 +1,41 @@
+meta {
+  name: Assign Personnel
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/mail/drafts/:id/assign
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+params:path {
+  id: draft-uuid
+}
+
+body:json {
+  {
+    "assignments": [
+      {
+        "role_name": "Kepala OPD",
+        "user_id": "user-uuid-1",
+        "is_final": false
+      },
+      {
+        "role_name": "Sekda",
+        "user_id": "user-uuid-2",
+        "is_final": false
+      },
+      {
+        "role_name": "Bupati",
+        "user_id": "user-uuid-3",
+        "is_final": true
+      }
+    ]
+  }
+}

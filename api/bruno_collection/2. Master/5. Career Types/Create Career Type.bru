@@ -1,0 +1,22 @@
+meta {
+  name: Create Career Type
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/career-types
+  body: json
+  auth: bearer
+}
+
+body:json {
+  {
+    "name": "Struktural",
+    "description": "Jabatan struktural dalam organisasi"
+  }
+}
+
+auth:bearer {
+  token: {{token}}
+}

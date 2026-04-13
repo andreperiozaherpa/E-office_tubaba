@@ -1,0 +1,19 @@
+meta {
+  name: Get UPTD
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/uptd/:id
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+params:path {
+  id: uptd-uuid
+}
